@@ -1,50 +1,163 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report
+- Version change: (plantilla sin completar) → 1.0.0
+- Principios definidos (nuevos):
+  I. Primero el Celular
+  II. Frontend con Framework Moderno y Componentes Pequeños
+  III. Sin Backend Propio
+  IV. Seguridad por Defecto (NO NEGOCIABLE)
+  V. Interfaz en Español
+  VI. Código Entendible
+  VII. Verificable en el Navegador
+  VIII. Trazabilidad por Commits
+  IX. Diseño Moderno y Elegante
+- Secciones añadidas: Restricciones Técnicas, Flujo de Desarrollo y Puertas de Calidad, Gobernanza
+- Secciones eliminadas: ninguna
+- Plantillas: no se modifican; las plantillas y comandos leen esta constitución al ejecutarse.
+- TODOs diferidos: ninguno
+-->
+
+# Constitución de Moda Local
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Primero el Celular
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+La tienda se diseña primero para pantallas de celular y después se adapta a pantallas grandes.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+- Los estilos base MUST escribirse para pantallas angostas (desde 360 px de ancho); los ajustes para
+  tableta y escritorio se agregan con puntos de quiebre de ancho mínimo (`min-width`).
+- Toda pantalla MUST poder usarse en 360 px sin desplazamiento horizontal ni contenido cortado.
+- Los elementos táctiles (botones, enlaces, controles) MUST tener un área de al menos 44 × 44 px.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+**Justificación**: la mayoría de los clientes compra desde el celular; diseñar primero para ese
+contexto evita interfaces de escritorio forzadas en pantallas pequeñas.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### II. Frontend con Framework Moderno y Componentes Pequeños
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+La aplicación se construye con un framework de componentes moderno y una librería de estilos.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+- Cada componente MUST tener una sola responsabilidad; si hace dos cosas, se divide.
+- Los componentes MUST ser reutilizables: reciben datos por propiedades y no dependen de una
+  página concreta, salvo los componentes de página.
+- La lógica de acceso a datos MUST vivir fuera de los componentes visuales (por ejemplo, en hooks
+  o módulos de servicio).
+- Los estilos MUST aplicarse con la librería de estilos elegida; no se mezclan varios sistemas de
+  estilos sin justificarlo.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+**Justificación**: los componentes pequeños son más fáciles de probar, reutilizar y entender.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### III. Sin Backend Propio
+
+Los datos y la autenticación se manejan con un servicio gestionado (backend como servicio),
+consumido directamente desde el frontend con su librería oficial.
+
+- MUST NOT construirse ni desplegarse una API ni un servidor propio.
+- Todo acceso a datos y autenticación MUST hacerse con la librería cliente oficial del servicio.
+- Las reglas de negocio que deban protegerse MUST expresarse en el propio servicio (políticas de
+  seguridad, restricciones de la base de datos), no solo en el frontend.
+
+**Justificación**: reduce el código a mantener y la infraestructura a operar, y delega la
+seguridad y la escalabilidad a un servicio probado.
+
+### IV. Seguridad por Defecto (NO NEGOCIABLE)
+
+- Toda tabla de la base de datos MUST tener la seguridad por filas (RLS) activada.
+- Cada tabla MUST tener políticas explícitas para cada operación permitida (lectura, inserción,
+  actualización, borrado); lo que no tenga una política queda denegado.
+- Las llaves secretas (por ejemplo, la llave de servicio o de administrador) MUST NOT aparecer nunca en
+  el código, en el frontend ni en el repositorio.
+- La configuración MUST manejarse con variables de entorno; los archivos `.env` reales MUST estar
+  en `.gitignore`, y el repositorio MUST incluir un `.env.example` sin valores reales.
+- En el frontend solo se permiten las llaves públicas que el servicio declara aptas para el
+  navegador.
+
+**Justificación**: sin backend propio, el frontend es público; la base de datos y sus políticas
+son la única barrera real entre los usuarios y los datos.
+
+### V. Interfaz en Español
+
+- Todo texto visible para el usuario (etiquetas, botones, mensajes de error, correos, títulos)
+  MUST estar en español.
+- Los precios MUST mostrarse en dólares estadounidenses con formato consistente (por ejemplo,
+  `$1,250.00`), usando una única función de formato compartida.
+- Los mensajes de error MUST ser comprensibles para el cliente final, sin términos técnicos.
+
+**Justificación**: el público de la tienda habla español y compra en dólares.
+
+### VI. Código Entendible
+
+- Variables, funciones, componentes y archivos MUST tener nombres descriptivos que digan qué son
+  o qué hacen.
+- Se MUST escribir comentarios breves solo donde la intención no sea obvia; no se comenta lo
+  evidente.
+- La estructura de carpetas MUST ser predecible y documentarse en el plan (por ejemplo,
+  `components/`, `pages/`, `services/`, `hooks/`, `utils/`), y cada archivo nuevo MUST ir en la
+  carpeta que le corresponde.
+
+**Justificación**: el proyecto debe poder leerlo y mantenerlo cualquier persona del equipo.
+
+### VII. Verificable en el Navegador
+
+- Cada requisito MUST tener criterios de aceptación escritos de forma que se puedan probar
+  manualmente en el navegador (pasos concretos y resultado esperado).
+- Una funcionalidad NO está terminada hasta que todos sus criterios de aceptación pasan en el
+  navegador, en vista de celular y en vista de escritorio.
+
+**Justificación**: los criterios verificables evitan ambigüedad sobre qué significa "terminado".
+
+### VIII. Trazabilidad por Commits
+
+- Cada artefacto de Spec Kit (constitución, especificación, plan, tareas, checklist, etc.) MUST
+  registrarse en su propio commit.
+- Cada tarea de implementación MUST registrarse en su propio commit.
+- El mensaje de cada commit MUST indicar el artefacto o la tarea a la que corresponde (por
+  ejemplo, `docs(spec): especificación del catálogo` o `feat(T012): tarjeta de producto`).
+
+**Justificación**: permite saber qué cambio corresponde a qué decisión o tarea, y revertirlo de
+forma aislada si hace falta.
+
+### IX. Diseño Moderno y Elegante
+
+- La interfaz MUST verse moderna y elegante: buena jerarquía tipográfica, espacios en blanco
+  generosos, imágenes de producto protagonistas y una paleta de colores sobria y limitada.
+- Colores, tipografías, espaciados y radios MUST definirse una sola vez como tokens o tema de la
+  librería de estilos y reutilizarse en toda la aplicación.
+- Los estados de carga, vacío y error MUST tener un diseño cuidado, no texto suelto.
+- El contraste de texto MUST cumplir como mínimo WCAG AA.
+
+**Justificación**: en una tienda de moda, la presentación forma parte del producto y genera
+confianza para comprar.
+
+## Restricciones Técnicas
+
+- Stack: framework de componentes moderno + librería de estilos + servicio gestionado de datos y
+  autenticación. La elección concreta se documenta y justifica en `plan.md`.
+- Moneda única: dólares estadounidenses (USD).
+- Idioma único de la interfaz: español.
+- No se agregan servidores, funciones propias ni APIs intermedias sin enmendar esta constitución.
+
+## Flujo de Desarrollo y Puertas de Calidad
+
+- Flujo: constitución → especificación → (aclaración) → plan → tareas → implementación, cada paso
+  con su propio commit (Principio VIII).
+- Antes de aprobar un plan MUST verificarse que cumple los nueve principios; cualquier excepción se
+  documenta en la sección de complejidad del plan con su justificación.
+- Antes de cerrar una funcionalidad MUST verificarse que:
+  - sus criterios de aceptación pasan en el navegador en vista de celular y de escritorio;
+  - toda tabla nueva o modificada tiene RLS activado y políticas explícitas;
+  - no hay llaves secretas en el código ni en el historial del repositorio;
+  - todo texto visible está en español y los precios en dólares.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+- Esta constitución prevalece sobre cualquier otra práctica o preferencia del proyecto.
+- Las enmiendas MUST documentarse en este archivo, con su propio commit y su motivo.
+- Versionado semántico de la constitución:
+  - MAJOR: se elimina o redefine un principio de forma incompatible.
+  - MINOR: se agrega un principio o sección, o se amplía la guía de forma importante.
+  - PATCH: aclaraciones, redacción o correcciones sin cambio de significado.
+- Toda revisión de especificaciones, planes y código MUST comprobar el cumplimiento de esta
+  constitución.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-12-11 | **Last Amended**: 2026-12-11
