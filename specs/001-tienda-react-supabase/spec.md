@@ -17,6 +17,24 @@ gestionada (Supabase) que administra el dueño; 3) login con correo y contraseñ
 compra; 4) pedido y consultas por WhatsApp con mensaje ya escrito; 5) pago solo en efectivo contra
 entrega, visible en carrito, finalizar compra y mensaje de WhatsApp."
 
+## Clarifications
+
+### Session 2026-12-14
+
+- Q: Como no hay registro completo, ¿cómo consigue un cliente nuevo su cuenta para poder finalizar
+  la compra? → A: Alta mínima en la tienda con solo correo y contraseña, con acceso inmediato y sin
+  confirmación de correo.
+- Q: Además de enviarse por WhatsApp, ¿el pedido debe quedar guardado en la base de datos de la
+  tienda? → A: No; el pedido solo viaja en el mensaje de WhatsApp y la tienda no guarda nada.
+- Q: Cuando el cliente pulsa "Enviar pedido por WhatsApp", ¿en qué momento se vacía su carrito? →
+  A: Al volver, la tienda pregunta "¿Enviaste tu pedido?"; con "Sí, ya lo envié" se vacía el
+  carrito y con "No, volver a intentar" se conserva.
+- Q: ¿Cómo se maneja el costo de envío en el total que el cliente paga en efectivo al recibir? →
+  A: El total no incluye envío; carrito, finalizar compra y mensaje de WhatsApp avisan que el costo
+  de envío se coordina por WhatsApp y se paga en efectivo al recibir.
+- Q: ¿La tienda debe limitar las entregas a ciertas zonas o ciudades, o acepta cualquier dirección?
+  → A: Acepta cualquier dirección en texto libre; la cobertura se coordina por WhatsApp.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Explorar el catálogo y ver el detalle de una prenda (Priority: P1)
@@ -122,11 +140,23 @@ verificar el texto del mensaje de WhatsApp generado.
    "Forma de pago: efectivo contra entrega".
 7. **Given** el mensaje de WhatsApp abierto, **When** el cliente revisa los montos, **Then** los
    subtotales y el total coinciden exactamente con los del carrito y usan el formato `$1,250.00`.
-8. **Given** el pedido enviado a WhatsApp, **When** el cliente vuelve a la tienda, **Then** ve una
-   confirmación de que el pedido fue preparado para envío y el carrito queda vacío.
+8. **Given** se abrió WhatsApp con el pedido, **When** el cliente vuelve a la tienda, **Then** ve
+   la pregunta "¿Enviaste tu pedido?" con las opciones "Sí, ya lo envié" y
+   "No, volver a intentar"; mientras no responda, el carrito no cambia.
+   - Con "Sí, ya lo envié": ve una confirmación de pedido enviado y el carrito queda vacío.
+   - Con "No, volver a intentar": el carrito y los datos de entrega se conservan y puede volver a
+     pulsar "Enviar pedido por WhatsApp".
 9. **Given** un cliente con sesión iniciada, **When** pulsa "Cerrar sesión", **Then** la sesión
    termina y finalizar compra vuelve a pedir inicio de sesión; el catálogo y el carrito siguen
    disponibles.
+10. **Given** un cliente sin cuenta en la pantalla de inicio de sesión, **When** elige
+    "Crear cuenta" e ingresa un correo válido y una contraseña de 8 o más caracteres, **Then** la
+    cuenta se crea, queda con la sesión iniciada sin confirmar su correo y vuelve a finalizar compra
+    con su carrito intacto.
+11. **Given** un correo que ya tiene cuenta, **When** el cliente intenta crear otra cuenta con él,
+    **Then** ve un mensaje en español que le sugiere iniciar sesión, y no se crea una cuenta nueva.
+12. **Given** la pantalla de crear cuenta, **When** el cliente ingresa una contraseña de menos de 8
+    caracteres, **Then** ve en español que la contraseña debe tener al menos 8 caracteres.
 
 ---
 
@@ -154,6 +184,9 @@ comprobar el aviso de pago en los tres lugares y la ausencia de cualquier campo 
    "Forma de pago: efectivo contra entrega".
 5. **Given** la pantalla de finalizar compra, **When** el cliente ve el total, **Then** se le indica
    que deberá pagar ese monto en efectivo al recibir el pedido.
+6. **Given** carrito, finalizar compra y el mensaje de WhatsApp, **When** el cliente revisa cada
+   uno, **Then** en los tres aparece "El costo de envío se coordina por WhatsApp y se paga en
+   efectivo al recibir." y el total es solo la suma de los subtotales de las prendas.
 
 ---
 
@@ -251,17 +284,21 @@ revisar el mensaje generado.
 - **FR-020**: Ante credenciales incorrectas se MUST mostrar un mensaje genérico en español que no
   revele si el correo existe.
 - **FR-021**: El cliente MUST poder cerrar sesión.
-- **FR-022**: Las cuentas de cliente se obtienen así: [NEEDS CLARIFICATION: como no hay registro
-  completo, ¿cómo obtiene el cliente su cuenta? ¿la crea el dueño, existe un alta mínima con solo
-  correo y contraseña, u otra vía?]
-- **FR-023**: Quedan fuera de esta versión: recuperación de contraseña, roles de usuario, perfil del
-  cliente e historial de pedidos.
+- **FR-022**: Desde la pantalla de inicio de sesión, el cliente MUST poder crear una cuenta con solo
+  correo y contraseña (alta mínima): sin confirmación de correo y con la sesión iniciada al terminar
+  el alta. La contraseña MUST tener al menos 8 caracteres; si el correo ya tiene cuenta o tiene un
+  formato inválido, se muestra un mensaje en español y no se crea la cuenta.
+- **FR-023**: Quedan fuera de esta versión: registro completo (datos de perfil, confirmación de
+  correo), recuperación de contraseña, roles de usuario, perfil del cliente, historial de pedidos y
+  cualquier registro de pedidos en la base de datos: la tienda MUST NOT guardar pedidos ni datos de
+  entrega; el pedido existe solo como mensaje de WhatsApp.
 
 **Finalizar compra y WhatsApp**
 
 - **FR-024**: Finalizar compra MUST pedir los datos de entrega: nombre completo, teléfono,
   dirección de entrega y, opcionalmente, referencias o indicaciones; nombre, teléfono y dirección
-  son obligatorios.
+  son obligatorios. La dirección es texto libre: la tienda MUST NOT restringir zonas ni ciudades de
+  entrega; la cobertura se coordina por WhatsApp.
 - **FR-025**: Finalizar compra MUST mostrar el resumen del pedido (prendas, tallas, cantidades,
   subtotales y total) igual al del carrito.
 - **FR-026**: Al confirmar, la tienda MUST abrir una conversación de WhatsApp con el número de la
@@ -269,8 +306,10 @@ revisar el mensaje generado.
   subtotal; el total; los datos de entrega; y la forma de pago "efectivo contra entrega".
 - **FR-027**: Los montos del mensaje de WhatsApp MUST coincidir exactamente con los del carrito y
   usar el formato de dólares de FR-007.
-- **FR-028**: Tras abrir WhatsApp con el pedido, la tienda MUST mostrar una confirmación y vaciar el
-  carrito.
+- **FR-028**: Tras abrir WhatsApp con el pedido, la tienda MUST preguntar "¿Enviaste tu pedido?" con
+  las opciones "Sí, ya lo envié" (muestra la confirmación y vacía el carrito) y
+  "No, volver a intentar" (conserva carrito y datos de entrega). El carrito MUST NOT vaciarse sin
+  esa confirmación del cliente.
 - **FR-029**: No se MUST poder finalizar compra con el carrito vacío o con líneas "No disponible".
 - **FR-030**: Desde el detalle de una prenda, el cliente MUST poder abrir una consulta por WhatsApp
   con un mensaje ya escrito que incluya nombre, precio, una referencia de la prenda y, si la eligió,
@@ -288,6 +327,9 @@ revisar el mensaje generado.
   seleccionada y no modificable, e indicar que el total se paga en efectivo al recibir el pedido.
 - **FR-035**: El mensaje de WhatsApp del pedido MUST incluir la línea
   "Forma de pago: efectivo contra entrega".
+- **FR-040**: El total del pedido MUST NOT incluir costo de envío. Carrito, finalizar compra y
+  mensaje de WhatsApp MUST mostrar el aviso "El costo de envío se coordina por WhatsApp y se paga en
+  efectivo al recibir."
 
 **Generales**
 
@@ -326,7 +368,8 @@ detalle técnico se documenta en el plan.
   números para zapatos). Pertenece a una prenda.
 - **Línea del carrito**: prenda + talla + cantidad elegidas por el cliente. Vive en el dispositivo
   del cliente; el precio y la disponibilidad se toman siempre del catálogo vigente.
-- **Cliente**: persona con correo y contraseña que puede iniciar sesión para finalizar compra.
+- **Cliente**: persona con correo y contraseña que puede iniciar sesión para finalizar compra. Crea
+  su propia cuenta con el alta mínima (FR-022); el correo identifica a la cuenta y es único.
 - **Datos de entrega**: nombre completo, teléfono, dirección y referencias opcionales; se escriben en
   finalizar compra y viajan en el mensaje de WhatsApp.
 - **Pedido (mensaje)**: resumen generado al finalizar la compra (líneas, total, datos de entrega,
@@ -369,9 +412,11 @@ detalle técnico se documenta en el plan.
 - El carrito se guarda en el dispositivo y navegador del cliente; no se sincroniza entre dispositivos
   ni se asocia a la cuenta.
 - Los pedidos no se guardan en la tienda: el registro del pedido es la conversación de WhatsApp.
-  El carrito se vacía al abrir WhatsApp, aunque el cliente no llegue a pulsar "enviar" allí.
+  La tienda no puede saber si el cliente pulsó "enviar" en WhatsApp; por eso el carrito se vacía
+  solo cuando el cliente confirma que lo envió (FR-028).
 - Hay un único número de WhatsApp de la tienda, configurable por el dueño.
-- Envíos y costos de entrega se coordinan por WhatsApp; el total del pedido no incluye costo de envío.
+- Envíos y costos de entrega se coordinan por WhatsApp; el total del pedido no incluye costo de envío
+  y así se avisa al cliente (FR-040).
 - Los precios incluyen impuestos; no se calculan impuestos ni descuentos en esta versión.
 - Se usan los navegadores actuales de celular y escritorio (últimas dos versiones de Chrome, Safari,
   Firefox y Edge).
