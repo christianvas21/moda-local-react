@@ -11,64 +11,64 @@ medibles) antes de `/speckit-plan`, como exige el flujo de la constitución v1.1
 
 ## Completitud de los requisitos
 
-- [ ] CHK001 ¿Se define el orden en que se listan las prendas del catálogo (por ejemplo, más nuevas primero o por nombre)? [Gap, Spec §FR-001]
-- [ ] CHK002 ¿Se especifica si el catálogo muestra todas las prendas de una vez o en páginas, y a partir de cuántas prendas? [Gap, Spec §FR-001]
-- [ ] CHK003 ¿Se define qué tallas aplican a cada categoría (letras para ropa, números para zapatos) o si cada prenda define las suyas libremente? [Completeness, Spec §Key Entities]
-- [ ] CHK004 ¿Se especifica si existe un acceso a iniciar sesión, crear cuenta y cerrar sesión fuera del flujo de compra (por ejemplo, en el encabezado)? [Gap, Spec §FR-017, §FR-021]
-- [ ] CHK005 ¿Se define a dónde vuelve el cliente tras iniciar sesión o crear cuenta cuando no venía de finalizar compra? [Gap, Spec §FR-019]
-- [ ] CHK006 ¿Se especifica si la creación de cuenta pide confirmar la contraseña (escribirla dos veces)? [Gap, Spec §FR-022]
-- [ ] CHK007 ¿Se define el orden y el formato exacto del mensaje de WhatsApp del pedido (saludo, líneas, total, datos de entrega, pago, aviso de envío)? [Clarity, Spec §FR-026, §FR-035, §FR-040]
-- [ ] CHK008 ¿Se define el texto completo del mensaje de consulta por una prenda? [Completeness, Spec §FR-030]
-- [ ] CHK009 ¿Se especifica el texto del aviso que aparece cuando cambió el precio de una prenda guardada en el carrito? [Gap, Spec §Edge Cases]
-- [ ] CHK010 ¿Se documenta cómo obtiene el dueño su acceso para administrar el catálogo, dado que no hay roles en esta versión? [Gap, Spec §FR-023, §SC-008]
+- [x] CHK001 ¿Se define el orden en que se listan las prendas del catálogo (por ejemplo, más nuevas primero o por nombre)? [Gap, Spec §FR-001] — Resuelto: FR-001 ordena de la más reciente a la más antigua; escenario US1-8.
+- [x] CHK002 ¿Se especifica si el catálogo muestra todas las prendas de una vez o en páginas, y a partir de cuántas prendas? [Gap, Spec §FR-001] — Excluido con justificación en Assumptions (catálogo de hasta ~200 prendas, sin paginación); FR-001.
+- [x] CHK003 ¿Se define qué tallas aplican a cada categoría (letras para ropa, números para zapatos) o si cada prenda define las suyas libremente? [Completeness, Spec §Key Entities] — Excluido con justificación en Assumptions; Key Entities: cada prenda define sus tallas.
+- [x] CHK004 ¿Se especifica si existe un acceso a iniciar sesión, crear cuenta y cerrar sesión fuera del flujo de compra (por ejemplo, en el encabezado)? [Gap, Spec §FR-017, §FR-021] — Resuelto: FR-046 (encabezado con Iniciar sesión / correo + Cerrar sesión); US3-13.
+- [x] CHK005 ¿Se define a dónde vuelve el cliente tras iniciar sesión o crear cuenta cuando no venía de finalizar compra? [Gap, Spec §FR-019] — Resuelto: FR-019 vuelve a la pantalla de origen; US3-4 y US3-13.
+- [x] CHK006 ¿Se especifica si la creación de cuenta pide confirmar la contraseña (escribirla dos veces)? [Gap, Spec §FR-022] — Resuelto: FR-047, sin repetir contraseña y con Mostrar/Ocultar contraseña; US3-14.
+- [x] CHK007 ¿Se define el orden y el formato exacto del mensaje de WhatsApp del pedido (saludo, líneas, total, datos de entrega, pago, aviso de envío)? [Clarity, Spec §FR-026, §FR-035, §FR-040] — Resuelto: PLANTILLA-PEDIDO en Textos fijos; FR-026; US3-6.
+- [x] CHK008 ¿Se define el texto completo del mensaje de consulta por una prenda? [Completeness, Spec §FR-030] — Resuelto: PLANTILLA-CONSULTA en Textos fijos; FR-030; US5-1 y US5-2.
+- [x] CHK009 ¿Se especifica el texto del aviso que aparece cuando cambió el precio de una prenda guardada en el carrito? [Gap, Spec §Edge Cases] — Resuelto: texto "El precio cambió: antes $X, ahora $Y" en FR-014; US2-11.
+- [x] CHK010 ¿Se documenta cómo obtiene el dueño su acceso para administrar el catálogo, dado que no hay roles en esta versión? [Gap, Spec §FR-023, §SC-008] — Resuelto: Assumptions, el dueño usa su propia cuenta del panel del servicio; no es cliente.
 
 ## Claridad de los requisitos
 
-- [ ] CHK011 ¿Se define el formato válido del teléfono de entrega (cantidad de dígitos, código de país, si se aceptan espacios o guiones)? [Clarity, Spec §FR-024]
-- [ ] CHK012 ¿Está definido qué es la "referencia de la prenda" del mensaje de consulta: un código, un enlace o ambos? [Ambiguity, Spec §FR-030]
-- [ ] CHK013 ¿Se aclara si "configurable sin cambiar el código de las pantallas" para el número de WhatsApp significa configuración de entorno o un dato que el dueño edita? [Ambiguity, Spec §FR-031]
-- [ ] CHK014 ¿Se define si la búsqueda se aplica mientras el cliente escribe o al confirmar, y si tiene un mínimo de caracteres? [Clarity, Spec §FR-004]
-- [ ] CHK015 ¿Se cuantifica "diseño cuidado" de los estados de carga, vacío y error con criterios verificables? [Ambiguity, Spec §FR-038]
-- [ ] CHK016 ¿Está definido qué significa "Agotada" frente a "No disponible" y se usan esos términos de forma consistente? [Clarity, Spec §Edge Cases, §FR-014]
-- [ ] CHK017 ¿Se especifica si FR-008 (solo prendas activas) es una restricción de acceso a los datos o solo de lo que se muestra? [Ambiguity, Spec §FR-008]
+- [x] CHK011 ¿Se define el formato válido del teléfono de entrega (cantidad de dígitos, código de país, si se aceptan espacios o guiones)? [Clarity, Spec §FR-024] — Resuelto: FR-024 (7 a 15 dígitos, + inicial, espacios y guiones); US3-18.
+- [x] CHK012 ¿Está definido qué es la "referencia de la prenda" del mensaje de consulta: un código, un enlace o ambos? [Ambiguity, Spec §FR-030] — Resuelto: FR-030, la referencia es el código y el enlace al detalle; código en Key Entities.
+- [x] CHK013 ¿Se aclara si "configurable sin cambiar el código de las pantallas" para el número de WhatsApp significa configuración de entorno o un dato que el dueño edita? [Ambiguity, Spec §FR-031] — Resuelto: FR-031, variable de entorno; cambiarlo requiere volver a publicar.
+- [x] CHK014 ¿Se define si la búsqueda se aplica mientras el cliente escribe o al confirmar, y si tiene un mínimo de caracteres? [Clarity, Spec §FR-004] — Resuelto: FR-004, filtra mientras se escribe, sin mínimo; US1-3.
+- [x] CHK015 ¿Se cuantifica "diseño cuidado" de los estados de carga, vacío y error con criterios verificables? [Ambiguity, Spec §FR-038] — Resuelto: FR-038 define título + texto + acción y silueta de tarjetas al cargar; US1-4, US1-10, US2-8.
+- [x] CHK016 ¿Está definido qué significa "Agotada" frente a "No disponible" y se usan esos términos de forma consistente? [Clarity, Spec §Edge Cases, §FR-014] — Resuelto: Edge Cases definen "Agotada" (catálogo/detalle) y "No disponible" (carrito).
+- [x] CHK017 ¿Se especifica si FR-008 (solo prendas activas) es una restricción de acceso a los datos o solo de lo que se muestra? [Ambiguity, Spec §FR-008] — Resuelto: FR-008 remite a FR-041 (restricción de acceso a datos); US1-9.
 
 ## Consistencia de los requisitos
 
-- [ ] CHK018 ¿El texto del aviso de pago en efectivo es idéntico en US2, US4, FR-033 y FR-034? [Consistency, Spec §FR-033, §FR-034]
-- [ ] CHK019 ¿El aviso de envío de FR-040 se exige en los mismos tres lugares que el aviso de pago (carrito, finalizar compra y WhatsApp), y US2 lo incluye en sus escenarios? [Consistency, Spec §FR-040, §US2]
-- [ ] CHK020 ¿La descripción de US3 ("se le pide iniciar sesión") refleja también la opción de crear cuenta acordada en la aclaración? [Consistency, Spec §US3, §FR-022]
-- [ ] CHK021 ¿El límite de cantidad 1–10 por línea es consistente entre el detalle de la prenda (FR-006), el carrito (FR-011) y el caso de volver a agregar la misma prenda (US2-3)? [Consistency]
-- [ ] CHK022 ¿Las restricciones R-001 y R-002 son coherentes con los principios II y III de la constitución y quedan fuera de los requisitos funcionales? [Consistency, Spec §Restricciones]
+- [x] CHK018 ¿El texto del aviso de pago en efectivo es idéntico en US2, US4, FR-033 y FR-034? [Consistency, Spec §FR-033, §FR-034] — Resuelto: AVISO-PAGO y demás textos definidos una vez en Textos fijos y citados por nombre.
+- [x] CHK019 ¿El aviso de envío de FR-040 se exige en los mismos tres lugares que el aviso de pago (carrito, finalizar compra y WhatsApp), y US2 lo incluye en sus escenarios? [Consistency, Spec §FR-040, §US2] — Resuelto: AVISO-ENVÍO en US2 (descripción y escenario 9), US4-6 y FR-040.
+- [x] CHK020 ¿La descripción de US3 ("se le pide iniciar sesión") refleja también la opción de crear cuenta acordada en la aclaración? [Consistency, Spec §US3, §FR-022] — Resuelto: descripción de US3 incluye crear cuenta.
+- [x] CHK021 ¿El límite de cantidad 1–10 por línea es consistente entre el detalle de la prenda (FR-006), el carrito (FR-011) y el caso de volver a agregar la misma prenda (US2-3)? [Consistency] — Resuelto: regla única en FR-011 (suma hasta 10, MSJ-MAX-CANTIDAD); US2-3.
+- [x] CHK022 ¿Las restricciones R-001 y R-002 son coherentes con los principios II y III de la constitución y quedan fuera de los requisitos funcionales? [Consistency, Spec §Restricciones] — Resuelto: nota de cumplimiento de principios II, III y IV en Restricciones.
 
 ## Calidad de los criterios de aceptación
 
-- [ ] CHK023 ¿SC-001 y SC-002 indican cómo y con quién se mide el tiempo (por ejemplo, una persona sin experiencia previa en la tienda)? [Measurability, Spec §SC-001, §SC-002]
-- [ ] CHK024 ¿SC-003 define con precisión la condición de red "conexión móvil típica (4G)" con la que se mide? [Measurability, Spec §SC-003]
-- [ ] CHK025 ¿Cada requisito funcional (FR-001 a FR-040) tiene al menos un escenario de aceptación que lo cubra? [Traceability]
-- [ ] CHK026 ¿Los criterios de aceptación indican que deben pasar en vista de celular (360 px) y de escritorio, como exige el principio VII? [Coverage, Spec §SC-009]
+- [x] CHK023 ¿SC-001 y SC-002 indican cómo y con quién se mide el tiempo (por ejemplo, una persona sin experiencia previa en la tienda)? [Measurability, Spec §SC-001, §SC-002] — Resuelto: SC-001 y SC-002 se miden con 3 personas que no conocen la tienda, en celular.
+- [x] CHK024 ¿SC-003 define con precisión la condición de red "conexión móvil típica (4G)" con la que se mide? [Measurability, Spec §SC-003] — Resuelto: SC-003 usa la limitación de red "4G" del navegador, sin caché.
+- [x] CHK025 ¿Cada requisito funcional (FR-001 a FR-040) tiene al menos un escenario de aceptación que lo cubra? [Traceability] — Resuelto: todo FR tiene escenario (nuevos US1-8 a 10, US2-10 y 11, US3-13 a 23, US5-4) o SC-011; FR-036 a 039, 043 y 044 son transversales.
+- [x] CHK026 ¿Los criterios de aceptación indican que deben pasar en vista de celular (360 px) y de escritorio, como exige el principio VII? [Coverage, Spec §SC-009] — Resuelto: nota al inicio de User Scenarios (360 px y escritorio).
 
 ## Cobertura de escenarios y casos límite
 
-- [ ] CHK027 ¿Se define qué ocurre si el cliente cierra la tienda sin responder "¿Enviaste tu pedido?" y vuelve más tarde? [Edge Case, Gap, Spec §FR-028]
-- [ ] CHK028 ¿Se define qué ocurre al intentar agregar una línea número 21 o superar 10 unidades al volver a agregar la misma prenda? [Edge Case, Spec §Edge Cases, §FR-011]
-- [ ] CHK029 ¿Se especifica qué pasa con el carrito al cerrar sesión o al iniciar sesión con otra cuenta en el mismo navegador? [Gap, Spec §FR-013]
-- [ ] CHK030 ¿Se define el comportamiento cuando falla la carga de una foto (distinto de una prenda sin foto)? [Edge Case, Gap]
-- [ ] CHK031 ¿Se define el comportamiento si el servicio de cuentas no responde al iniciar sesión o crear cuenta? [Exception Flow, Gap]
-- [ ] CHK032 ¿Se especifica cómo se tratan en el mensaje de WhatsApp los caracteres especiales (acentos, ñ, saltos de línea) escritos en los datos de entrega? [Edge Case, Gap, Spec §FR-026]
+- [x] CHK027 ¿Se define qué ocurre si el cliente cierra la tienda sin responder "¿Enviaste tu pedido?" y vuelve más tarde? [Edge Case, Gap, Spec §FR-028] — Resuelto: FR-028, la pregunta se guarda y reaparece; US3-19.
+- [x] CHK028 ¿Se define qué ocurre al intentar agregar una línea número 21 o superar 10 unidades al volver a agregar la misma prenda? [Edge Case, Spec §Edge Cases, §FR-011] — Resuelto: FR-011 (MSJ-CARRITO-LLENO); US2-10.
+- [x] CHK029 ¿Se especifica qué pasa con el carrito al cerrar sesión o al iniciar sesión con otra cuenta en el mismo navegador? [Gap, Spec §FR-013] — Resuelto: FR-013 (el carrito pertenece al dispositivo) y FR-021 (borra datos de entrega); US3-9.
+- [x] CHK030 ¿Se define el comportamiento cuando falla la carga de una foto (distinto de una prenda sin foto)? [Edge Case, Gap] — Resuelto: Edge Cases, misma imagen de reemplazo que sin foto.
+- [x] CHK031 ¿Se define el comportamiento si el servicio de cuentas no responde al iniciar sesión o crear cuenta? [Exception Flow, Gap] — Resuelto: FR-049 y MSJ-SIN-CONEXIÓN; US3-16.
+- [x] CHK032 ¿Se especifica cómo se tratan en el mensaje de WhatsApp los caracteres especiales (acentos, ñ, saltos de línea) escritos en los datos de entrega? [Edge Case, Gap, Spec §FR-026] — Resuelto: FR-026 y Edge Cases; US3-20.
 
 ## Requisitos no funcionales
 
-- [ ] CHK033 ¿La spec exige contraste mínimo WCAG AA y áreas táctiles de 44 × 44 px, como piden los principios I y IX? [Gap]
-- [ ] CHK034 ¿Se definen requisitos de accesibilidad para fotos (texto alternativo) y para usar la tienda con teclado? [Gap]
-- [ ] CHK035 ¿Se especifica que los clientes solo pueden leer prendas y categorías y nunca modificarlas, como base de las políticas por filas del principio IV? [Gap, Security, Spec §Key Entities]
-- [ ] CHK036 ¿Se define si se limitan los intentos fallidos de inicio de sesión o de creación de cuentas? [Gap, Security, Spec §FR-020]
-- [ ] CHK037 ¿Se especifica cuánto dura la sesión iniciada y si se conserva al cerrar el navegador? [Gap, Spec §FR-017]
-- [ ] CHK038 ¿Se define si los datos de entrega escritos se recuerdan en el dispositivo para la próxima compra o se borran, dado que la tienda no guarda pedidos? [Gap, Privacy, Spec §FR-023, §FR-024]
+- [x] CHK033 ¿La spec exige contraste mínimo WCAG AA y áreas táctiles de 44 × 44 px, como piden los principios I y IX? [Gap] — Resuelto: FR-043 (WCAG AA y 44 × 44 px).
+- [x] CHK034 ¿Se definen requisitos de accesibilidad para fotos (texto alternativo) y para usar la tienda con teclado? [Gap] — Resuelto: FR-044 (texto alternativo y uso con teclado con foco visible).
+- [x] CHK035 ¿Se especifica que los clientes solo pueden leer prendas y categorías y nunca modificarlas, como base de las políticas por filas del principio IV? [Gap, Security, Spec §Key Entities] — Resuelto: FR-041 (solo lectura de lo activo) y SC-011.
+- [x] CHK036 ¿Se define si se limitan los intentos fallidos de inicio de sesión o de creación de cuentas? [Gap, Security, Spec §FR-020] — Resuelto: FR-042 y MSJ-DEMASIADOS-INTENTOS; US3-15.
+- [x] CHK037 ¿Se especifica cuánto dura la sesión iniciada y si se conserva al cerrar el navegador? [Gap, Spec §FR-017] — Resuelto: FR-048, la sesión persiste hasta cerrar sesión o vencer; US3-17.
+- [x] CHK038 ¿Se define si los datos de entrega escritos se recuerdan en el dispositivo para la próxima compra o se borran, dado que la tienda no guarda pedidos? [Gap, Privacy, Spec §FR-023, §FR-024] — Resuelto: FR-050, no se recuerdan; se borran al confirmar o cerrar sesión; US3-21.
 
 ## Dependencias y supuestos
 
-- [ ] CHK039 ¿Está definido quién carga el catálogo de la versión 1 en la base de datos y si esa carga está dentro del alcance de esta funcionalidad? [Assumption, Spec §Assumptions]
-- [ ] CHK040 ¿Se documenta qué pasa si el número de WhatsApp de la tienda no está configurado? [Dependency, Gap, Spec §FR-031]
+- [x] CHK039 ¿Está definido quién carga el catálogo de la versión 1 en la base de datos y si esa carga está dentro del alcance de esta funcionalidad? [Assumption, Spec §Assumptions] — Resuelto: FR-045, la carga inicial con las prendas de v1 entra en el alcance.
+- [x] CHK040 ¿Se documenta qué pasa si el número de WhatsApp de la tienda no está configurado? [Dependency, Gap, Spec §FR-031] — Resuelto: FR-031 y MSJ-WHATSAPP-NO-DISPONIBLE; US5-4.
 
 ## Notes
 
