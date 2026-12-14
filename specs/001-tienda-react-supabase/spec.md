@@ -1,0 +1,379 @@
+# Feature Specification: Tienda Moda Local v2 (catálogo, carrito, compra por WhatsApp y pago contra entrega)
+
+**Feature Branch**: `001-tienda-react-supabase`
+
+**Created**: 2026-12-14
+
+**Status**: Draft
+
+**Input**: User description: "Evolución de la tienda en línea de ropa Moda Local (la versión 1 se hizo
+con vibecoding en HTML, CSS y JavaScript sin proceso formal). El cliente ve un catálogo de prendas
+organizado por categorías (camisas, pantalones, vestidos, chaquetas y zapatos), puede buscar por
+nombre y filtrar por categoría. Al abrir una prenda ve foto, precio en dólares, descripción y tallas
+disponibles, y elige talla y cantidad. Puede agregar prendas a un carrito, cambiar cantidades,
+quitarlas y ver el total; el carrito se conserva al volver a abrir la tienda. Requisitos de esta
+versión: 1) frontend migrado a React con Tailwind CSS; 2) catálogo leído desde una base de datos
+gestionada (Supabase) que administra el dueño; 3) login con correo y contraseña solo para finalizar
+compra; 4) pedido y consultas por WhatsApp con mensaje ya escrito; 5) pago solo en efectivo contra
+entrega, visible en carrito, finalizar compra y mensaje de WhatsApp."
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - Explorar el catálogo y ver el detalle de una prenda (Priority: P1)
+
+Un cliente entra a la tienda desde su celular, ve las prendas organizadas por categoría (camisas,
+pantalones, vestidos, chaquetas y zapatos), busca una prenda por su nombre o filtra por categoría, y
+abre una prenda para ver su foto, precio en dólares, descripción y tallas disponibles.
+
+**Why this priority**: sin catálogo no hay tienda; es lo mínimo que aporta valor (el cliente puede
+conocer los productos y precios aunque todavía no compre en línea).
+
+**Independent Test**: con prendas cargadas por el dueño en la base de datos, abrir la tienda en un
+navegador de celular, buscar, filtrar y abrir una prenda; se comprueba que todo lo que se ve
+proviene de los datos administrados por el dueño y no de datos fijos en la aplicación.
+
+**Acceptance Scenarios**:
+
+1. **Given** el dueño tiene prendas activas en las cinco categorías, **When** el cliente abre la
+   tienda, **Then** ve las prendas con foto, nombre y precio en formato `$1,250.00`, y las cinco
+   categorías disponibles como filtro.
+2. **Given** el catálogo visible, **When** el cliente elige la categoría "Vestidos", **Then** solo se
+   muestran vestidos, y al elegir "Todas" vuelven a verse todas las prendas.
+3. **Given** existe una prenda llamada "Camisa de lino blanca", **When** el cliente escribe "lino"
+   (o "LINO") en el buscador, **Then** la prenda aparece en los resultados.
+4. **Given** una búsqueda sin coincidencias, **When** el cliente busca "zzzz", **Then** ve un mensaje
+   en español indicando que no hay prendas que coincidan y una forma de limpiar la búsqueda.
+5. **Given** el catálogo visible, **When** el cliente abre una prenda, **Then** ve su foto, nombre,
+   precio en dólares, descripción y las tallas disponibles para elegir.
+6. **Given** el dueño cambia el precio de una prenda en la base de datos, **When** el cliente recarga
+   la tienda, **Then** ve el nuevo precio sin que se haya modificado la aplicación.
+7. **Given** el filtro de categoría y una búsqueda activos a la vez, **When** el cliente busca
+   "lino" con la categoría "Camisas", **Then** solo ve camisas cuyo nombre contiene "lino".
+
+---
+
+### User Story 2 - Armar el carrito (Priority: P1)
+
+El cliente elige talla y cantidad en el detalle de una prenda, la agrega al carrito, cambia
+cantidades, quita prendas y ve el subtotal por línea y el total. El carrito se conserva si cierra y
+vuelve a abrir la tienda en el mismo navegador, sin necesidad de haber iniciado sesión. En el carrito
+se indica claramente que el pago es solo en efectivo contra entrega.
+
+**Why this priority**: es el paso previo indispensable a la compra y el cliente lo usa sin cuenta.
+
+**Independent Test**: sin iniciar sesión, agregar dos prendas con tallas distintas, cambiar
+cantidades, quitar una, cerrar el navegador, volver a abrir la tienda y verificar que el carrito y el
+total se mantienen.
+
+**Acceptance Scenarios**:
+
+1. **Given** el detalle de una prenda, **When** el cliente intenta agregarla sin elegir talla,
+   **Then** la prenda no se agrega y se le pide en español que elija una talla.
+2. **Given** el cliente eligió talla M y cantidad 2, **When** pulsa "Agregar al carrito", **Then** el
+   carrito muestra esa prenda, talla M, cantidad 2, su subtotal (precio × 2) y el contador del carrito
+   aumenta en 2.
+3. **Given** la misma prenda y talla ya está en el carrito, **When** el cliente la agrega de nuevo,
+   **Then** se suma la cantidad en la misma línea en vez de crear una línea repetida.
+4. **Given** la misma prenda en tallas distintas, **When** el cliente agrega talla S y talla L,
+   **Then** aparecen como dos líneas separadas.
+5. **Given** una línea en el carrito, **When** el cliente aumenta o disminuye la cantidad, **Then** el
+   subtotal de la línea y el total se actualizan al instante; la cantidad nunca baja de 1 ni supera 10.
+6. **Given** una línea en el carrito, **When** el cliente pulsa "Quitar", **Then** la línea desaparece
+   y el total se recalcula.
+7. **Given** un carrito con prendas, **When** el cliente cierra el navegador y vuelve a abrir la
+   tienda en el mismo dispositivo y navegador, **Then** el carrito conserva las mismas líneas,
+   tallas, cantidades y total.
+8. **Given** el carrito vacío, **When** el cliente lo abre, **Then** ve un mensaje de carrito vacío y
+   un enlace para volver al catálogo, y no puede pasar a finalizar compra.
+9. **Given** el carrito con prendas, **When** el cliente lo abre, **Then** ve el aviso
+   "Pago solo en efectivo contra entrega. No aceptamos tarjetas ni pagos en línea." cerca del total.
+
+---
+
+### User Story 3 - Finalizar la compra por WhatsApp con sesión iniciada (Priority: P2)
+
+Con prendas en el carrito, el cliente pasa a finalizar compra. Si no ha iniciado sesión, se le pide
+iniciar sesión con correo y contraseña y luego vuelve a finalizar compra. Allí ingresa sus datos de
+entrega, ve el resumen del pedido y la forma de pago (efectivo contra entrega), y al confirmar se
+abre una conversación de WhatsApp con la tienda con el mensaje del pedido ya escrito.
+
+**Why this priority**: es el cierre de la venta, pero depende del catálogo y el carrito (P1).
+
+**Independent Test**: con una cuenta de cliente existente, armar un carrito, intentar finalizar
+compra sin sesión (debe pedir login), iniciar sesión, completar datos de entrega, confirmar y
+verificar el texto del mensaje de WhatsApp generado.
+
+**Acceptance Scenarios**:
+
+1. **Given** un cliente sin sesión con prendas en el carrito, **When** pulsa "Finalizar compra",
+   **Then** se le muestra la pantalla de inicio de sesión y no puede ver ni usar finalizar compra.
+2. **Given** un cliente sin sesión, **When** intenta entrar directamente a la dirección de finalizar
+   compra, **Then** es enviado a iniciar sesión.
+3. **Given** la pantalla de inicio de sesión, **When** el cliente ingresa un correo o contraseña
+   incorrectos, **Then** ve el mensaje "Correo o contraseña incorrectos" y sigue sin sesión.
+4. **Given** credenciales válidas, **When** el cliente inicia sesión desde el flujo de compra,
+   **Then** vuelve a la pantalla de finalizar compra con su carrito intacto.
+5. **Given** la pantalla de finalizar compra, **When** el cliente deja vacío un dato de entrega
+   obligatorio, **Then** no puede confirmar y ve en español qué dato falta.
+6. **Given** datos de entrega completos, **When** el cliente pulsa "Enviar pedido por WhatsApp",
+   **Then** se abre WhatsApp (aplicación en celular o versión web en escritorio) en una conversación
+   con el número de la tienda y un mensaje ya escrito que contiene: cada prenda con su talla,
+   cantidad y subtotal; el total; los datos de entrega; y la línea
+   "Forma de pago: efectivo contra entrega".
+7. **Given** el mensaje de WhatsApp abierto, **When** el cliente revisa los montos, **Then** los
+   subtotales y el total coinciden exactamente con los del carrito y usan el formato `$1,250.00`.
+8. **Given** el pedido enviado a WhatsApp, **When** el cliente vuelve a la tienda, **Then** ve una
+   confirmación de que el pedido fue preparado para envío y el carrito queda vacío.
+9. **Given** un cliente con sesión iniciada, **When** pulsa "Cerrar sesión", **Then** la sesión
+   termina y finalizar compra vuelve a pedir inicio de sesión; el catálogo y el carrito siguen
+   disponibles.
+
+---
+
+### User Story 4 - Pago en efectivo contra entrega claro en todo el flujo (Priority: P2)
+
+El cliente entiende en todo momento que la tienda solo acepta efectivo al recibir el pedido, y que no
+existe ninguna opción de pago con tarjeta o en línea.
+
+**Why this priority**: evita pedidos de clientes que esperaban pagar con tarjeta y reclamos al
+momento de la entrega.
+
+**Independent Test**: recorrer carrito, finalizar compra y el mensaje de WhatsApp generado, y
+comprobar el aviso de pago en los tres lugares y la ausencia de cualquier campo o botón de pago.
+
+**Acceptance Scenarios**:
+
+1. **Given** el carrito con prendas, **When** el cliente lo mira en vista de celular (360 px) y de
+   escritorio, **Then** el aviso de pago solo en efectivo contra entrega es visible junto al total
+   sin necesidad de abrir otro elemento.
+2. **Given** la pantalla de finalizar compra, **When** el cliente la revisa, **Then** la forma de pago
+   aparece como "Efectivo contra entrega" como única opción, ya seleccionada y no modificable.
+3. **Given** la pantalla de finalizar compra, **When** el cliente la revisa, **Then** no existe ningún
+   campo de número de tarjeta, botón de pago en línea ni otra forma de pago.
+4. **Given** el mensaje de WhatsApp generado, **When** el cliente lo lee, **Then** contiene la línea
+   "Forma de pago: efectivo contra entrega".
+5. **Given** la pantalla de finalizar compra, **When** el cliente ve el total, **Then** se le indica
+   que deberá pagar ese monto en efectivo al recibir el pedido.
+
+---
+
+### User Story 5 - Consultar una prenda por WhatsApp (Priority: P3)
+
+Desde el detalle de una prenda, el cliente pulsa "Consultar por WhatsApp" y se abre una conversación
+con la tienda con un mensaje ya escrito sobre esa prenda, sin necesidad de iniciar sesión ni de
+tener nada en el carrito.
+
+**Why this priority**: mejora la conversión resolviendo dudas, pero la tienda funciona sin ella.
+
+**Independent Test**: abrir el detalle de una prenda sin sesión, pulsar "Consultar por WhatsApp" y
+revisar el mensaje generado.
+
+**Acceptance Scenarios**:
+
+1. **Given** el detalle de la prenda "Vestido floral", **When** el cliente pulsa
+   "Consultar por WhatsApp", **Then** se abre WhatsApp con el número de la tienda y un mensaje que
+   incluye el nombre de la prenda, su precio en dólares y una referencia para identificarla
+   (código o enlace a la prenda).
+2. **Given** el cliente eligió una talla antes de consultar, **When** pulsa
+   "Consultar por WhatsApp", **Then** el mensaje incluye también la talla elegida.
+3. **Given** un cliente sin sesión, **When** pulsa "Consultar por WhatsApp", **Then** la consulta se
+   abre igual, sin pedir inicio de sesión.
+
+---
+
+### Edge Cases
+
+- **Catálogo no disponible**: si no se pueden cargar las prendas (sin conexión o servicio caído), el
+  cliente ve un mensaje en español con opción de reintentar, no una pantalla en blanco.
+- **Categoría vacía**: si una categoría no tiene prendas activas, al filtrarla se muestra un mensaje
+  de "No hay prendas en esta categoría por ahora".
+- **Prenda sin foto**: se muestra una imagen de reemplazo neutra con el nombre de la prenda.
+- **Prenda sin tallas disponibles**: se muestra como "Agotada" y no se puede agregar al carrito.
+- **Prenda del carrito retirada o agotada**: si al abrir el carrito una prenda guardada ya no está
+  activa o la talla elegida ya no está disponible, la línea se marca como "No disponible", no cuenta
+  en el total y no se puede finalizar compra hasta quitarla.
+- **Cambio de precio con el carrito guardado**: el carrito siempre muestra y suma el precio vigente
+  del catálogo; si cambió desde que se agregó, se avisa al cliente junto a la línea.
+- **Prenda inexistente**: abrir la dirección de una prenda que no existe muestra "Esta prenda no está
+  disponible" con enlace al catálogo.
+- **WhatsApp no instalado**: en escritorio o en celulares sin la aplicación se abre la versión web de
+  WhatsApp; el mensaje es el mismo.
+- **Mensaje muy largo**: con muchas líneas en el carrito, el mensaje de WhatsApp sigue incluyendo
+  todas las prendas; el carrito admite como máximo 20 líneas distintas para mantener el mensaje
+  manejable.
+- **Sesión vencida**: si la sesión expira mientras el cliente está en finalizar compra, al confirmar
+  se le pide iniciar sesión otra vez sin perder el carrito ni los datos de entrega escritos.
+- **Búsqueda con acentos o mayúsculas**: "cafe", "Café" y "CAFÉ" encuentran las mismas prendas.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+**Catálogo**
+
+- **FR-001**: La tienda MUST mostrar las prendas activas leyéndolas de los datos que administra el
+  dueño; ninguna prenda, precio ni categoría MUST estar escrita de forma fija en la aplicación.
+- **FR-002**: La tienda MUST organizar las prendas en las categorías camisas, pantalones, vestidos,
+  chaquetas y zapatos, también administradas por el dueño.
+- **FR-003**: El cliente MUST poder filtrar el catálogo por una categoría o ver todas.
+- **FR-004**: El cliente MUST poder buscar prendas por nombre con coincidencia parcial, sin
+  distinguir mayúsculas ni acentos; la búsqueda MUST combinarse con el filtro de categoría activo.
+- **FR-005**: Cada prenda del catálogo MUST mostrar foto, nombre y precio.
+- **FR-006**: El detalle de una prenda MUST mostrar foto, nombre, precio, descripción y tallas
+  disponibles, y permitir elegir una talla y una cantidad entre 1 y 10.
+- **FR-007**: Todos los precios MUST mostrarse en dólares estadounidenses con el formato `$1,250.00`.
+- **FR-008**: Solo las prendas marcadas como activas por el dueño MUST ser visibles para los clientes.
+
+**Carrito**
+
+- **FR-009**: El cliente MUST poder agregar una prenda al carrito solo después de elegir una talla
+  disponible.
+- **FR-010**: El carrito MUST agrupar en una sola línea la misma prenda en la misma talla, y separar
+  en líneas distintas la misma prenda en tallas distintas.
+- **FR-011**: El cliente MUST poder cambiar la cantidad de cada línea (entre 1 y 10) y quitar líneas.
+- **FR-012**: El carrito MUST mostrar por línea foto, nombre, talla, cantidad, precio unitario y
+  subtotal, y el total del pedido; los montos se recalculan al instante ante cualquier cambio.
+- **FR-013**: El carrito MUST conservarse en el mismo dispositivo y navegador al cerrar y volver a
+  abrir la tienda, con o sin sesión iniciada.
+- **FR-014**: El carrito MUST usar los precios y la disponibilidad vigentes del catálogo y marcar como
+  "No disponible" las líneas cuya prenda o talla ya no esté disponible, excluyéndolas del total.
+- **FR-015**: El catálogo y el carrito MUST poder usarse sin iniciar sesión.
+- **FR-016**: Se MUST mostrar en todo momento un indicador con la cantidad de prendas en el carrito.
+
+**Inicio de sesión**
+
+- **FR-017**: El cliente MUST iniciar sesión con correo y contraseña para acceder a finalizar compra;
+  ninguna otra pantalla requiere sesión.
+- **FR-018**: Un cliente sin sesión MUST NOT poder ver ni completar finalizar compra, ni siquiera
+  entrando directamente a su dirección.
+- **FR-019**: Tras iniciar sesión desde el flujo de compra, el cliente MUST volver a finalizar compra
+  con su carrito intacto.
+- **FR-020**: Ante credenciales incorrectas se MUST mostrar un mensaje genérico en español que no
+  revele si el correo existe.
+- **FR-021**: El cliente MUST poder cerrar sesión.
+- **FR-022**: Las cuentas de cliente se obtienen así: [NEEDS CLARIFICATION: como no hay registro
+  completo, ¿cómo obtiene el cliente su cuenta? ¿la crea el dueño, existe un alta mínima con solo
+  correo y contraseña, u otra vía?]
+- **FR-023**: Quedan fuera de esta versión: recuperación de contraseña, roles de usuario, perfil del
+  cliente e historial de pedidos.
+
+**Finalizar compra y WhatsApp**
+
+- **FR-024**: Finalizar compra MUST pedir los datos de entrega: nombre completo, teléfono,
+  dirección de entrega y, opcionalmente, referencias o indicaciones; nombre, teléfono y dirección
+  son obligatorios.
+- **FR-025**: Finalizar compra MUST mostrar el resumen del pedido (prendas, tallas, cantidades,
+  subtotales y total) igual al del carrito.
+- **FR-026**: Al confirmar, la tienda MUST abrir una conversación de WhatsApp con el número de la
+  tienda y un mensaje ya escrito, en español, que incluya: cada prenda con talla, cantidad y
+  subtotal; el total; los datos de entrega; y la forma de pago "efectivo contra entrega".
+- **FR-027**: Los montos del mensaje de WhatsApp MUST coincidir exactamente con los del carrito y
+  usar el formato de dólares de FR-007.
+- **FR-028**: Tras abrir WhatsApp con el pedido, la tienda MUST mostrar una confirmación y vaciar el
+  carrito.
+- **FR-029**: No se MUST poder finalizar compra con el carrito vacío o con líneas "No disponible".
+- **FR-030**: Desde el detalle de una prenda, el cliente MUST poder abrir una consulta por WhatsApp
+  con un mensaje ya escrito que incluya nombre, precio, una referencia de la prenda y, si la eligió,
+  la talla; esta consulta no requiere sesión.
+- **FR-031**: El número de WhatsApp de la tienda MUST ser configurable sin cambiar el código de las
+  pantallas.
+
+**Pago en efectivo contra entrega**
+
+- **FR-032**: La única forma de pago MUST ser efectivo contra entrega; la tienda MUST NOT ofrecer ni
+  pedir datos de tarjeta ni pagos en línea.
+- **FR-033**: El carrito MUST mostrar junto al total el aviso "Pago solo en efectivo contra entrega.
+  No aceptamos tarjetas ni pagos en línea."
+- **FR-034**: Finalizar compra MUST mostrar "Efectivo contra entrega" como forma de pago única, ya
+  seleccionada y no modificable, e indicar que el total se paga en efectivo al recibir el pedido.
+- **FR-035**: El mensaje de WhatsApp del pedido MUST incluir la línea
+  "Forma de pago: efectivo contra entrega".
+
+**Generales**
+
+- **FR-036**: Todo texto visible MUST estar en español, incluidos los mensajes de error, que no
+  deben contener términos técnicos.
+- **FR-037**: Todas las pantallas MUST poder usarse en 360 px de ancho sin desplazamiento horizontal,
+  y adaptarse a tableta y escritorio.
+- **FR-038**: Los estados de carga, vacío y error de catálogo, carrito y finalizar compra MUST
+  mostrarse con un diseño cuidado.
+- **FR-039**: La tienda MUST conservar las funciones de la versión 1 descritas en esta
+  especificación (catálogo, búsqueda, filtro, detalle, carrito persistente).
+
+### Restricciones de la versión (decisiones de negocio)
+
+Estas decisiones las fija el negocio para esta versión y la constitución exige justificarlas; su
+detalle técnico se documenta en el plan.
+
+- **R-001 — Framework de la interfaz**: la tienda se reconstruye con React y Tailwind CSS.
+  Justificación: React es el framework más usado del mercado, con más documentación y talento
+  disponible, y sus componentes reutilizables facilitan mantener y hacer crecer la tienda; Tailwind
+  permite un diseño moderno y consistente rápidamente, sin hojas de estilo grandes, y encaja con el
+  principio de celular primero.
+- **R-002 — Datos y autenticación**: el catálogo y las cuentas de clientes viven en Supabase,
+  administrado por el dueño. Justificación: ofrece base de datos y autenticación en un mismo
+  servicio, con plan gratuito, seguridad por filas y librería oficial para el navegador, sin
+  construir un backend propio.
+
+### Key Entities *(include if feature involves data)*
+
+- **Categoría**: agrupación de prendas visible como filtro. Atributos: nombre (camisas, pantalones,
+  vestidos, chaquetas, zapatos), orden de aparición. La administra el dueño.
+- **Prenda**: producto a la venta. Atributos: nombre, descripción, precio en dólares, foto, categoría
+  a la que pertenece, tallas disponibles, si está activa (visible) o no, referencia o código. La
+  administra el dueño; los clientes solo la leen.
+- **Talla disponible**: talla que puede elegirse para una prenda (por ejemplo S, M, L, XL para ropa;
+  números para zapatos). Pertenece a una prenda.
+- **Línea del carrito**: prenda + talla + cantidad elegidas por el cliente. Vive en el dispositivo
+  del cliente; el precio y la disponibilidad se toman siempre del catálogo vigente.
+- **Cliente**: persona con correo y contraseña que puede iniciar sesión para finalizar compra.
+- **Datos de entrega**: nombre completo, teléfono, dirección y referencias opcionales; se escriben en
+  finalizar compra y viajan en el mensaje de WhatsApp.
+- **Pedido (mensaje)**: resumen generado al finalizar la compra (líneas, total, datos de entrega,
+  forma de pago) que se envía como texto por WhatsApp; no se guarda en la tienda en esta versión.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: Un cliente encuentra una prenda concreta mediante búsqueda o filtro y abre su detalle en
+  menos de 30 segundos desde que abre la tienda.
+- **SC-002**: Un cliente con cuenta completa el recorrido desde un carrito armado hasta el mensaje de
+  WhatsApp listo para enviar en menos de 2 minutos.
+- **SC-003**: El catálogo muestra las primeras prendas en menos de 3 segundos en una conexión móvil
+  típica (4G).
+- **SC-004**: En el 100 % de los mensajes de pedido generados, los subtotales y el total coinciden
+  exactamente con los del carrito.
+- **SC-005**: El 100 % de los mensajes de pedido incluye prendas, tallas, cantidades, subtotales,
+  total, datos de entrega y la forma de pago "efectivo contra entrega".
+- **SC-006**: El aviso de pago en efectivo contra entrega es visible en carrito, finalizar compra y
+  mensaje de WhatsApp, y no existe ninguna opción de pago con tarjeta (verificable en 3 de 3 lugares).
+- **SC-007**: El 0 % de los intentos de finalizar compra sin sesión llegan a generar un mensaje de
+  pedido.
+- **SC-008**: El dueño puede agregar, editar o desactivar una prenda y el cambio se ve en la tienda
+  con solo recargar, sin intervención de un desarrollador.
+- **SC-009**: Todas las pantallas se usan sin desplazamiento horizontal en 360 px y en escritorio, y
+  todos los criterios de aceptación pasan en ambas vistas.
+- **SC-010**: El carrito se conserva en el 100 % de las pruebas de cerrar y volver a abrir la tienda en
+  el mismo navegador.
+
+## Assumptions
+
+- La versión 1 (HTML, CSS y JavaScript) sirve solo como referencia de funciones; no se reutiliza su
+  código y su contenido de productos se cargará en la base de datos administrada.
+- El dueño administra prendas y categorías directamente desde el panel del servicio de datos; no se
+  construye un panel de administración en esta versión.
+- No hay control de inventario por unidades: una talla está "disponible" o no; el dueño la quita
+  cuando se agota.
+- La cantidad por línea va de 1 a 10 y el carrito admite hasta 20 líneas distintas.
+- El carrito se guarda en el dispositivo y navegador del cliente; no se sincroniza entre dispositivos
+  ni se asocia a la cuenta.
+- Los pedidos no se guardan en la tienda: el registro del pedido es la conversación de WhatsApp.
+  El carrito se vacía al abrir WhatsApp, aunque el cliente no llegue a pulsar "enviar" allí.
+- Hay un único número de WhatsApp de la tienda, configurable por el dueño.
+- Envíos y costos de entrega se coordinan por WhatsApp; el total del pedido no incluye costo de envío.
+- Los precios incluyen impuestos; no se calculan impuestos ni descuentos en esta versión.
+- Se usan los navegadores actuales de celular y escritorio (últimas dos versiones de Chrome, Safari,
+  Firefox y Edge).
+- Dependencias: cuenta del servicio de datos y autenticación con el catálogo cargado, y un número de
+  WhatsApp de la tienda.
