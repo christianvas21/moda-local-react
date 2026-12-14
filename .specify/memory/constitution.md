@@ -1,17 +1,15 @@
 <!--
 Sync Impact Report
-- Version change: (plantilla sin completar) → 1.0.0
-- Principios definidos (nuevos):
-  I. Primero el Celular
-  II. Frontend con Framework Moderno y Componentes Pequeños
-  III. Sin Backend Propio
-  IV. Seguridad por Defecto (NO NEGOCIABLE)
-  V. Interfaz en Español
-  VI. Código Entendible
-  VII. Verificable en el Navegador
-  VIII. Trazabilidad por Commits
-  IX. Diseño Moderno y Elegante
-- Secciones añadidas: Restricciones Técnicas, Flujo de Desarrollo y Puertas de Calidad, Gobernanza
+- Version change: 1.0.0 → 1.1.0 (MINOR: flujo obligatorio ampliado con pasos nuevos y formato
+  de commits redefinido; no se elimina ningún principio)
+- Principios modificados:
+  VIII. Trazabilidad por Commits (sin cambio de título): nuevo formato de mensaje
+  "artefacto: descripción" para artefactos y "T001: descripción" para tareas.
+- Secciones modificadas:
+  Flujo de Desarrollo y Puertas de Calidad: flujo obligatorio completo; la aclaración pasa a ser
+  obligatoria; se agregan el checklist de calidad de la spec (antes del plan) y el análisis de
+  consistencia (después de la implementación).
+- Secciones añadidas: ninguna
 - Secciones eliminadas: ninguna
 - Plantillas: no se modifican; las plantillas y comandos leen esta constitución al ejecutarse.
 - TODOs diferidos: ninguno
@@ -111,8 +109,15 @@ son la única barrera real entre los usuarios y los datos.
 - Cada artefacto de Spec Kit (constitución, especificación, plan, tareas, checklist, etc.) MUST
   registrarse en su propio commit.
 - Cada tarea de implementación MUST registrarse en su propio commit.
-- El mensaje de cada commit MUST indicar el artefacto o la tarea a la que corresponde (por
-  ejemplo, `docs(spec): especificación del catálogo` o `feat(T012): tarjeta de producto`).
+- El mensaje de cada commit MUST seguir uno de estos dos formatos:
+  - Artefactos: `artefacto: descripción`, donde `artefacto` es el nombre del artefacto en
+    minúsculas (por ejemplo, `constitution: principios técnicos iniciales`,
+    `spec: requisitos funcionales`, `clarify: respuestas de aclaración`,
+    `checklist: calidad de la spec`, `plan: diseño técnico`, `tasks: lista de tareas`,
+    `analyze: análisis de consistencia`).
+  - Tareas de implementación: `T001: descripción`, usando el identificador exacto de la tarea en
+    `tasks.md` (por ejemplo, `T012: tarjeta de producto`).
+- Un commit MUST NOT mezclar cambios de más de un artefacto o de más de una tarea.
 
 **Justificación**: permite saber qué cambio corresponde a qué decisión o tarea, y revertirlo de
 forma aislada si hace falta.
@@ -139,8 +144,17 @@ confianza para comprar.
 
 ## Flujo de Desarrollo y Puertas de Calidad
 
-- Flujo: constitución → especificación → (aclaración) → plan → tareas → implementación, cada paso
-  con su propio commit (Principio VIII).
+- Flujo obligatorio, en este orden y sin saltar pasos:
+  constitución → especificación → aclaración → checklist de calidad de la spec → plan → tareas →
+  implementación → análisis de consistencia. Cada paso se registra con su propio commit
+  (Principio VIII).
+- La aclaración es obligatoria para toda especificación: MUST ejecutarse aunque la spec parezca
+  completa, y sus respuestas MUST quedar incorporadas en la spec antes de continuar.
+- El checklist de calidad de la spec MUST completarse antes de iniciar el plan; los puntos que no
+  pasen se corrigen en la spec (o se justifican por escrito) antes de planificar.
+- El análisis de consistencia entre spec, plan y tareas MUST ejecutarse al terminar la
+  implementación; las inconsistencias críticas MUST resolverse antes de dar la funcionalidad por
+  cerrada.
 - Antes de aprobar un plan MUST verificarse que cumple los nueve principios; cualquier excepción se
   documenta en la sección de complejidad del plan con su justificación.
 - Antes de cerrar una funcionalidad MUST verificarse que:
@@ -160,4 +174,4 @@ confianza para comprar.
 - Toda revisión de especificaciones, planes y código MUST comprobar el cumplimiento de esta
   constitución.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-11 | **Last Amended**: 2026-12-11
+**Version**: 1.1.0 | **Ratified**: 2026-12-11 | **Last Amended**: 2026-12-14
