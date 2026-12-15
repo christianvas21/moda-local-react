@@ -281,7 +281,7 @@ base existente y, en una base nueva, después de las otras dos y antes del seed
 | `src/utils/carrito.js` | cambia | `calcularResumen` usa `lineaDisponible`; el aviso de precio ya existente cubre la línea que vuelve a estar disponible | FR-055, US6-5, US6-8 |
 | `tests/unit/carrito.test.js` | cambia | Línea de prenda agotada fuera del total; vuelve a contar al quedar disponible, con aviso de precio | FR-055 |
 | `src/services/catalogoService.js` | cambia | Lee `disponible`; `aPrenda` usa `estaAgotada`; nueva `verificarDisponibilidad(prendaIds)` | FR-051, FR-056, FR-057 |
-| `src/services/whatsappService.js` | cambia | Nueva `prepararVentana()` → `{ abrir(url), cancelar() }`; `abrirWhatsApp` sigue para la consulta | FR-057; D-22, D-13 |
+| `src/services/whatsappService.js` | cambia | Nueva `prepararVentana()` → `{ abrir(mensaje), cancelar() }`; `abrirWhatsApp` sigue para la consulta | FR-057; D-22, D-13 |
 | `src/components/prenda/EtiquetaDisponibilidad.jsx` | **nuevo** | Etiqueta de texto con contraste AA | FR-052, FR-053, FR-059 |
 | `src/components/catalogo/TarjetaPrenda.jsx` | cambia | Usa la etiqueta (siempre, también "Disponible") en lugar de la píldora "Agotada" | FR-052, FR-059 |
 | `src/components/prenda/SelectorTalla.jsx` | cambia | Prenda agotada: tallas visibles y deshabilitadas | FR-054 |

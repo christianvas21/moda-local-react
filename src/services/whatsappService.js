@@ -15,3 +15,49 @@ export function abrirWhatsApp(mensaje) {
   window.open(construirEnlaceWhatsApp(configuracion.whatsappTienda, mensaje), '_blank', 'noopener')
   return true
 }
+
+/**
+ * Envío del pedido con comprobación previa (CR-001, FR-057, research.md D-22).
+ * Se llama dentro del clic: abre ya una pestaña en blanco ("Preparando tu pedido…"), que el navegador
+ * nunca bloquea, para poder esperar la comprobación de disponibilidad sin perder el gesto del cliente.
+ * Devuelve:
+ * - `abrir(mensaje)`: lleva esa pestaña a WhatsApp (sin acceso de vuelta a la tienda, como `noopener`);
+ *   si el navegador no dio pestaña, la abre con `abrirWhatsApp`. Devuelve false sin número válido.
+ * - `cancelar()`: cierra la pestaña preparada (pedido bloqueado o sin conexión).
+ */
+export function prepararVentana() {
+  let ventana = null
+  try {
+    ventana = window.open('', '_blank')
+  } catch {
+    ventana = null
+  }
+  if (ventana) {
+    try {
+      ventana.document.title = 'Moda Local'
+      ventana.document.body.style.cssText =
+        'font-family: system-ui, sans-serif; display: grid; place-items: center; min-height: 90vh; color: #2b2522'
+      ventana.document.body.textContent = 'Preparando tu pedido…'
+    } catch {
+      // Sin acceso al documento de la pestaña: no es necesario para continuar.
+    }
+  }
+
+  const disponible = () => ventana && !ventana.closed
+
+  return {
+    abrir(mensaje) {
+      if (!whatsappDisponible) {
+        this.cancelar()
+        return false
+      }
+      if (!disponible()) return abrirWhatsApp(mensaje)
+      ventana.opener = null
+      ventana.location.replace(construirEnlaceWhatsApp(configuracion.whatsappTienda, mensaje))
+      return true
+    },
+    cancelar() {
+      if (disponible()) ventana.close()
+    },
+  }
+}

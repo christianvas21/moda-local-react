@@ -66,13 +66,13 @@ Hola, Moda Local. Quiero consultar por esta prenda: Vestido floral — $65.00 �
 1. El cliente pulsa "Enviar pedido por WhatsApp" con datos válidos.
 2. En ese mismo clic, `whatsappService.prepararVentana()` abre una pestaña en blanco
    (`window.open('', '_blank')`) con el texto "Preparando tu pedido…" y devuelve
-   `{ abrir(url), cancelar() }`.
+   `{ abrir(mensaje), cancelar() }` (el número de la tienda solo lo conoce el servicio).
 3. Se comprueba la disponibilidad vigente con `catalogoService.verificarDisponibilidad(prendaIds)`
    ([base-de-datos.md](./base-de-datos.md) §3), con tiempo máximo de 8 s (FR-057).
 4. Según el resultado:
    - **Todo disponible**: se guarda la marca `moda-local:pedido-pendiente:v1` (ver
      [almacenamiento-local.md](./almacenamiento-local.md)), se arma el mensaje con las líneas
-     disponibles y `abrir(url)` pone `opener = null` y navega la pestaña a `wa.me` (equivale a
+     disponibles y `abrir(mensaje)` construye el enlace (§1), pone `opener = null` y navega la pestaña a `wa.me` (equivale a
      `noopener`, §1).
    - **Alguna prenda "Agotado", inactiva o sin la talla**: `cancelar()` cierra la pestaña; no se
      guarda la marca; la pantalla muestra MSJ-PEDIDO-CON-AGOTADOS junto al botón con el enlace
