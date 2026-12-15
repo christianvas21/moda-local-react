@@ -23,3 +23,18 @@ export const MSJ_DEMASIADOS_INTENTOS =
 export const MSJ_SIN_CONEXION = 'No pudimos conectar. Revisa tu conexión e inténtalo de nuevo.'
 
 export const MSJ_WHATSAPP_NO_DISPONIBLE = 'Por ahora no podemos recibir pedidos por WhatsApp.'
+
+// --- CR-001: disponibilidad de la prenda ---
+
+export const ETIQUETA_DISPONIBLE = 'Disponible'
+
+/** Único texto para una prenda sin existencias en toda la tienda (reemplaza a "Agotada"). */
+export const ETIQUETA_AGOTADO = 'Agotado'
+
+export const MSJ_SIN_EXISTENCIAS = 'No hay existencias de esta prenda por ahora.'
+
+export const MSJ_PEDIDO_CON_AGOTADOS =
+  'Una o más prendas de tu pedido se agotaron. Quítalas del carrito para continuar.'
+
+export const ADVERTENCIA_CONSULTA_AGOTADO =
+  'Esta prenda está agotada. Puedes consultar por WhatsApp si volverá a estar disponible, pero por ahora no podemos venderla.'

@@ -314,9 +314,9 @@ probar el código que lee `prendas.disponible` (T087); si no, la consulta del ca
 
 ### Lógica pura y textos
 
-- [ ] T084 [P] [US6] Crear `src/utils/disponibilidad.js` con `estaAgotada(prenda)`, `tallasElegibles(prenda)` y `lineaDisponible(linea, prenda)` según las reglas derivadas de data-model.md §1 (data-model.md `prendas.disponible`, `tallas_prenda.disponible`): `prenda` es el objeto de la tienda con `disponible` y `tallas`; `null` cuenta como no disponible (FR-051, FR-055; D-21)
-- [ ] T085 [P] [US6] Escribir `tests/unit/disponibilidad.test.js`: las cuatro combinaciones de la tabla de data-model.md §1, prenda `null` (inactiva), talla inexistente, talla con `disponible = false` en una prenda "Disponible" y `tallasElegibles` vacío para una prenda agotada (FR-051, FR-055, US6-10)
-- [ ] T086 [P] [US6] Agregar a `src/utils/textosFijos.js` ETIQUETA-DISPONIBLE, ETIQUETA-AGOTADO, MSJ-SIN-EXISTENCIAS, MSJ-PEDIDO-CON-AGOTADOS y ADVERTENCIA-CONSULTA-AGOTADO, copiados literalmente de spec.md "Textos fijos" (FR-052, FR-053, FR-054, FR-057, FR-058; Principio V)
+- [X] T084 [P] [US6] Crear `src/utils/disponibilidad.js` con `estaAgotada(prenda)`, `tallasElegibles(prenda)` y `lineaDisponible(linea, prenda)` según las reglas derivadas de data-model.md §1 (data-model.md `prendas.disponible`, `tallas_prenda.disponible`): `prenda` es el objeto de la tienda con `disponible` y `tallas`; `null` cuenta como no disponible (FR-051, FR-055; D-21)
+- [X] T085 [P] [US6] Escribir `tests/unit/disponibilidad.test.js`: las cuatro combinaciones de la tabla de data-model.md §1, prenda `null` (inactiva), talla inexistente, talla con `disponible = false` en una prenda "Disponible" y `tallasElegibles` vacío para una prenda agotada (FR-051, FR-055, US6-10)
+- [X] T086 [P] [US6] Agregar a `src/utils/textosFijos.js` ETIQUETA-DISPONIBLE, ETIQUETA-AGOTADO, MSJ-SIN-EXISTENCIAS, MSJ-PEDIDO-CON-AGOTADOS y ADVERTENCIA-CONSULTA-AGOTADO, copiados literalmente de spec.md "Textos fijos" (FR-052, FR-053, FR-054, FR-057, FR-058; Principio V)
 
 ### Servicios, hooks y carrito
 
