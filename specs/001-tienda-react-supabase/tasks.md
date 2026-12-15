@@ -338,7 +338,7 @@ probar el código que lee `prendas.disponible` (T087); si no, la consulta del ca
 
 ### Interfaz: consulta de una prenda agotada
 
-- [ ] T096 [P] [US6] Crear `src/components/prenda/DialogoConsultaAgotado.jsx` sobre `src/components/ui/Dialogo.jsx` con `permitirEscape`: ADVERTENCIA-CONSULTA-AGOTADO y los botones "Consultar de todos modos" y "Cancelar" de al menos 44 × 44 px; Escape o tocar fuera equivalen a "Cancelar" (FR-058, US6-7; depende de T086)
+- [X] T096 [P] [US6] Crear `src/components/prenda/DialogoConsultaAgotado.jsx` sobre `src/components/ui/Dialogo.jsx` con `permitirEscape`: ADVERTENCIA-CONSULTA-AGOTADO y los botones "Consultar de todos modos" y "Cancelar" de al menos 44 × 44 px; Escape o tocar fuera equivalen a "Cancelar" (FR-058, US6-7; depende de T086)
 - [ ] T097 [US6] En `src/components/prenda/BotonConsultaWhatsApp.jsx` y su uso en `src/pages/DetallePrendaPage.jsx`, si la prenda está agotada abrir `DialogoConsultaAgotado` antes de WhatsApp: "Consultar de todos modos" llama a `abrirWhatsApp` dentro de ese clic con `construirMensajeConsulta` sin cambios; al cancelar, el foco vuelve al botón; con `whatsappDisponible` falso el botón sigue desactivado y el diálogo no aparece (FR-058, FR-030, FR-031, US6-7; depende de T072, T073, T094, T096)
 
 ### Revisión y validación

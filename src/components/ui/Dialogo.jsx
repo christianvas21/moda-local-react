@@ -4,8 +4,9 @@ import { useEffect, useId, useRef } from 'react'
 // - El navegador atrapa el foco y lo pone en el primer control (o en el que tenga autoFocus).
 // - Con permitirEscape = false, Escape no lo cierra: la persona debe elegir una opción
 //   (lo usa "¿Enviaste tu pedido?", FR-028).
+// - Con cerrarAlTocarFuera = true, tocar el fondo fuera del cuadro equivale a cerrar (onCerrar).
 
-export default function Dialogo({ abierto, titulo, permitirEscape = false, onCerrar, children }) {
+export default function Dialogo({ abierto, titulo, permitirEscape = false, cerrarAlTocarFuera = false, onCerrar, children }) {
   const referencia = useRef(null)
   const idTitulo = useId()
   const abiertoRef = useRef(abierto)
@@ -45,9 +46,20 @@ export default function Dialogo({ abierto, titulo, permitirEscape = false, onCer
     }
   }, [permitirEscape, onCerrar])
 
+  // El fondo pertenece al propio <dialog>: un clic cuyo destino es el <dialog> y que cae fuera de su
+  // recuadro es un toque en el fondo (los clics en el contenido o con teclado tienen otro destino).
+  const alTocar = (evento) => {
+    if (!cerrarAlTocarFuera || evento.target !== evento.currentTarget) return
+    const caja = evento.currentTarget.getBoundingClientRect()
+    const fuera =
+      evento.clientX < caja.left || evento.clientX > caja.right || evento.clientY < caja.top || evento.clientY > caja.bottom
+    if (fuera) onCerrar?.()
+  }
+
   return (
     <dialog
       ref={referencia}
+      onClick={alTocar}
       aria-labelledby={idTitulo}
       className="m-auto w-[calc(100%-2rem)] max-w-md rounded-tarjeta bg-superficie p-6 text-tinta shadow-tarjeta backdrop:bg-tinta/50"
     >
