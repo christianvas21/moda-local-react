@@ -1,0 +1,28 @@
+# Dependencias y construcción
+node_modules/
+dist/
+build/
+coverage/
+*.log
+
+# Variables de entorno reales: NUNCA se suben (Principio IV)
+.env
+.env.local
+.env.*.local
+.env.development
+.env.production
+# La plantilla sin valores reales sí se versiona
+!.env.example
+
+# Supabase CLI (archivos locales)
+supabase/.temp/
+supabase/.branches/
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+.idea/
+.vscode/*
+!.vscode/extensions.json
