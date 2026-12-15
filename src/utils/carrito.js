@@ -1,3 +1,4 @@
+import { lineaDisponible } from './disponibilidad.js'
 import { MSJ_CARRITO_LLENO, MSJ_MAX_CANTIDAD } from './textosFijos.js'
 
 // Lógica pura del carrito (data-model.md §2 "Línea del carrito", research.md D-10 y D-11).
@@ -73,8 +74,8 @@ export function contarPrendas(lineas) {
 
 /**
  * Cruza las líneas con el catálogo vigente (solo prendas activas).
- * - "No disponible": la prenda ya no está activa o la talla ya no está disponible; sin subtotal y
- *   fuera del total (FR-014, Edge Cases).
+ * - "No disponible": la prenda ya no está activa, está "Agotado" (CR-001) o la talla ya no está
+ *   disponible; sin subtotal y fuera del total (FR-014, FR-055, Edge Cases).
  * - Cambio de precio: precio vigente distinto del que tenía al agregarse.
  * - Subtotales y total en centavos enteros (D-11).
  * @param {object[]} lineas
@@ -85,8 +86,7 @@ export function calcularResumen(lineas, catalogo) {
 
   const detalle = lineas.map((linea) => {
     const prenda = prendasPorId.get(linea.prendaId) ?? null
-    const talla = prenda?.tallas.find((t) => t.talla === linea.talla)
-    const disponible = Boolean(prenda && talla?.disponible)
+    const disponible = lineaDisponible(linea, prenda)
     const precioUnitarioCentavos = prenda ? prenda.precioCentavos : null
 
     return {

@@ -193,4 +193,39 @@ describe('calcularResumen', () => {
   it('carrito vacío', () => {
     expect(calcularResumen([], catalogo)).toMatchObject({ vacio: true, totalCentavos: 0, cantidadPrendas: 0 })
   })
+
+  // CR-001 (FR-055, US6-5, US6-8)
+  describe('prenda marcada "Agotado" por el dueño', () => {
+    const chaqueta = (disponible, precioCentavos = 7200) => ({
+      id: 'p-chaqueta',
+      precioCentavos,
+      disponible,
+      tallas: [{ talla: 'M', disponible: true }],
+    })
+
+    it('su línea queda "No disponible" y fuera del total aunque la talla esté disponible (US6-5)', () => {
+      const resumen = calcularResumen(
+        [linea('p-camisa', 'S', 1, 3500), linea('p-chaqueta', 'M', 2, 7200)],
+        [...catalogo, chaqueta(false)],
+      )
+      expect(resumen.lineas.map((l) => l.disponible)).toEqual([true, false])
+      expect(resumen.lineas[1].subtotalCentavos).toBeNull()
+      expect(resumen.lineas[1].precioCambio).toBeNull()
+      expect(resumen.totalCentavos).toBe(3500)
+      expect(resumen.cantidadPrendas).toBe(1)
+      expect(resumen.hayNoDisponibles).toBe(true)
+    })
+
+    it('al volver a "Disponible" la línea cuenta otra vez, con el precio vigente y su aviso (US6-8)', () => {
+      const lineas = [linea('p-chaqueta', 'M', 2, 7200)]
+      expect(calcularResumen(lineas, [chaqueta(false)]).totalCentavos).toBe(0)
+
+      const resumen = calcularResumen(lineas, [chaqueta(true, 8000)])
+      expect(resumen.lineas[0].disponible).toBe(true)
+      expect(resumen.lineas[0].subtotalCentavos).toBe(16000)
+      expect(resumen.lineas[0].precioCambio).toEqual({ antesCentavos: 7200, ahoraCentavos: 8000 })
+      expect(resumen.totalCentavos).toBe(16000)
+      expect(resumen.hayNoDisponibles).toBe(false)
+    })
+  })
 })
