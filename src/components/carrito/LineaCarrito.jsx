@@ -17,14 +17,16 @@ export default function LineaCarrito({ linea, onCambiarCantidad, onQuitar }) {
   return (
     <li className="grid grid-cols-[5.5rem_1fr] gap-4 py-5 sm:grid-cols-[7rem_1fr]">
       <Link to={`/prenda/${codigo}`} tabIndex={-1} aria-hidden="true" className={disponible ? '' : 'opacity-60'}>
-        <ImagenPrenda nombre={nombre} fotoUrl={prenda?.fotoUrl ?? null} />
+        <ImagenPrenda nombre={nombre} fotoUrl={prenda?.fotoUrl ?? null} mostrarNombre={false} />
       </Link>
 
       <div className="flex min-w-0 flex-col gap-3">
-        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
+        <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h3 className="font-sans text-base font-semibold leading-snug">
-              <Link to={`/prenda/${codigo}`} className="hover:underline hover:underline-offset-4">
+            <h3 className="-my-[0.6875rem] font-sans text-base font-semibold leading-snug">
+              {/* Relleno de 11 px arriba y abajo: área táctil de al menos 44 px (FR-043); el margen
+                  negativo del título lo compensa para no agrandar el espacio visible */}
+              <Link to={`/prenda/${codigo}`} className="inline-block py-[0.6875rem] hover:underline hover:underline-offset-4">
                 {nombre}
               </Link>
             </h3>
@@ -37,12 +39,12 @@ export default function LineaCarrito({ linea, onCambiarCantidad, onQuitar }) {
           </div>
 
           {disponible ? (
-            <p className="text-base font-semibold tabular-nums">
+            <p className="shrink-0 text-base font-semibold tabular-nums">
               <span className="sr-only">Subtotal: </span>
               {formatearPrecio(linea.subtotalCentavos)}
             </p>
           ) : (
-            <span className="rounded-full bg-tinta px-3 py-1 text-xs font-semibold text-white">No disponible</span>
+            <span className="shrink-0 rounded-full bg-tinta px-3 py-1 text-xs font-semibold text-white">No disponible</span>
           )}
         </div>
 
