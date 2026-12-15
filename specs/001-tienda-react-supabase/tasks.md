@@ -170,9 +170,9 @@ Proyecto único de frontend en la raíz del repositorio: `src/`, `tests/unit/`, 
 **Independent Test**: quickstart.md V6 (US5-1 a US5-4).
 
 - [X] T071 [US5] Agregar a `src/utils/mensajesWhatsapp.js` la función `construirMensajeConsulta(prenda, talla, urlDetalle)` según contracts/whatsapp.md §3 (incluye data-model.md `prendas.codigo`; omite el tramo de talla si no hay) y sus casos en `tests/unit/mensajesWhatsapp.test.js` (con talla, sin talla, enlace `/prenda/VES-002`) (FR-030; depende de T050, T070)
-- [ ] T072 [P] [US5] Crear `src/components/prenda/BotonConsultaWhatsApp.jsx`: arma el mensaje con `window.location.origin + '/prenda/' + codigo`, la talla elegida si existe y abre con `abrirWhatsApp`; si `whatsappDisponible` es falso queda desactivado y muestra MSJ-WHATSAPP-NO-DISPONIBLE (FR-030, FR-031; depende de T060)
-- [ ] T073 [US5] Integrar `BotonConsultaWhatsApp` en `src/pages/DetallePrendaPage.jsx` pasando la talla elegida (US5-1 a US5-3; depende de T041, T071, T072)
-- [ ] T074 [US5] En `src/pages/FinalizarCompraPage.jsx`, si `whatsappDisponible` es falso, desactivar "Enviar pedido por WhatsApp" y mostrar MSJ-WHATSAPP-NO-DISPONIBLE (FR-031, US5-4; depende de T066, T060)
+- [X] T072 [P] [US5] Crear `src/components/prenda/BotonConsultaWhatsApp.jsx`: arma el mensaje con `window.location.origin + '/prenda/' + codigo`, la talla elegida si existe y abre con `abrirWhatsApp`; si `whatsappDisponible` es falso queda desactivado y muestra MSJ-WHATSAPP-NO-DISPONIBLE (FR-030, FR-031; depende de T060)
+- [X] T073 [US5] Integrar `BotonConsultaWhatsApp` en `src/pages/DetallePrendaPage.jsx` pasando la talla elegida (US5-1 a US5-3; depende de T041, T071, T072)
+- [X] T074 [US5] En `src/pages/FinalizarCompraPage.jsx`, si `whatsappDisponible` es falso, desactivar "Enviar pedido por WhatsApp" y mostrar MSJ-WHATSAPP-NO-DISPONIBLE (FR-031, US5-4; depende de T066, T060)
 
 **Checkpoint**: quickstart.md V6 pasa, también con `VITE_WHATSAPP_TIENDA` vacía
 

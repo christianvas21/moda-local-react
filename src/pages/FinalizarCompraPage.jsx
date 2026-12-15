@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { Navigate } from 'react-router'
 import ResumenPedido from '../components/carrito/ResumenPedido.jsx'
 import FormaDePago from '../components/checkout/FormaDePago.jsx'
@@ -35,6 +35,7 @@ function Formulario({ resumen }) {
   const [errores, setErrores] = useState({})
   const [errorEnvio, setErrorEnvio] = useState(null)
   const formulario = useRef(null)
+  const idSinWhatsapp = useId()
 
   const alCambiar = (campo, valor) => {
     cambiar(campo, valor)
@@ -51,10 +52,8 @@ function Formulario({ resumen }) {
       formulario.current?.enfocarPrimerError(nuevos)
       return
     }
-    if (!whatsappDisponible) {
-      setErrorEnvio({ id: Date.now(), texto: MSJ_WHATSAPP_NO_DISPONIBLE })
-      return
-    }
+    // Defensa: el botón ya está desactivado sin número de WhatsApp (FR-031, US5-4).
+    if (!whatsappDisponible) return
 
     // Montos tomados del mismo resumen que se muestra: coinciden con el carrito (FR-027, SC-004).
     const mensaje = construirMensajePedido(
@@ -94,7 +93,18 @@ function Formulario({ resumen }) {
                 {errorEnvio.texto}
               </Aviso>
             )}
-            <Boton type="submit" anchoCompleto>
+            {/* Sin número de WhatsApp configurado no se puede confirmar el pedido (FR-031, US5-4). */}
+            {!whatsappDisponible && (
+              <Aviso tipo="alerta" anunciar={false}>
+                <span id={idSinWhatsapp}>{MSJ_WHATSAPP_NO_DISPONIBLE}</span>
+              </Aviso>
+            )}
+            <Boton
+              type="submit"
+              anchoCompleto
+              disabled={!whatsappDisponible}
+              aria-describedby={whatsappDisponible ? undefined : idSinWhatsapp}
+            >
               Enviar pedido por WhatsApp
             </Boton>
           </div>

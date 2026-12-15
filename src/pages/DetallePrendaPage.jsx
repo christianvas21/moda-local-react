@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
+import BotonConsultaWhatsApp from '../components/prenda/BotonConsultaWhatsApp.jsx'
 import ImagenPrenda from '../components/prenda/ImagenPrenda.jsx'
 import SelectorCantidad from '../components/prenda/SelectorCantidad.jsx'
 import SelectorTalla from '../components/prenda/SelectorTalla.jsx'
@@ -12,7 +13,7 @@ import { useTituloPagina } from '../hooks/useTituloPagina.js'
 import { formatearPrecio } from '../utils/formatoPrecio.js'
 
 // Detalle de una prenda (ruta "/prenda/:codigo"): US1-5 y US1-9.
-// Agregar al carrito: US2-1 a US2-3 y US2-10. La consulta por WhatsApp (T073) se agrega en su historia.
+// Agregar al carrito: US2-1 a US2-3 y US2-10. Consulta por WhatsApp con la talla elegida: US5-1 a US5-3.
 
 function EnlaceVolver() {
   return (
@@ -143,6 +144,8 @@ function DetalleListo({ prenda }) {
         </div>
 
         <AgregarAlCarrito prenda={prenda} tallaElegida={tallaElegida} onFaltaTalla={pedirTalla} />
+
+        <BotonConsultaWhatsApp prenda={prenda} talla={tallaElegida} />
       </div>
     </article>
   )
