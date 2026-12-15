@@ -113,3 +113,14 @@ SC-009). Resultado esperado: todos los escenarios citados pasan tal como los des
 
 Tras publicar, repetir V1, V4 y V6 contra la dirección pública (el enlace de PLANTILLA-CONSULTA
 debe abrir la prenda correcta).
+
+## 7. Resultados
+
+### CR-001 · T082: migración de disponibilidad en la base existente (2026-12-15)
+
+- El dueño ejecutó en el SQL Editor solo `supabase/migrations/20261215000100_disponibilidad_prendas.sql`
+  (§2.1 paso 1) y marcó `CHA-001` con `disponible = false` (§2.1 paso 3).
+- Comprobación con la llave pública (lectura REST de `prendas`): la columna `disponible` existe;
+  `CHA-001` = `false` y las otras 9 prendas activas = `true` (FR-051); `ZAP-002` sigue con 0 de 3
+  tallas disponibles y `CAM-002` con 1 de 2 (casos de US6-10); `CAM-003` (inactiva) sigue sin
+  leerse, así que la política de lectura de prendas activas no cambió (D-20).
