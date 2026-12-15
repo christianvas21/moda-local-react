@@ -1,40 +1,44 @@
 import { useId } from 'react'
+import { tallasElegibles } from '../../utils/disponibilidad.js'
 
-// Selector de talla (FR-006): solo tallas disponibles, en su orden, como radios nativos
-// (grupo accesible con flechas del teclado). Cada opción mide al menos 44 × 44 px.
-// Sin tallas disponibles muestra "Agotada" (Edge Cases).
+// Selector de talla (FR-006): radios nativos en su orden (grupo accesible con flechas del teclado).
+// Cada opción mide al menos 44 × 44 px.
+// - Prenda "Disponible": solo sus tallas disponibles (FR-051, US6-10).
+// - Prenda "Agotado" (CR-001, FR-054): todas sus tallas se ven, pero deshabilitadas; la etiqueta
+//   y el mensaje de que no hay existencias los muestra el detalle.
 
-export default function SelectorTalla({ tallas, tallaElegida, onElegir, error }) {
+const CLASES_OPCION =
+  'inline-flex min-h-tactil min-w-tactil items-center justify-center rounded-control border px-3 ' +
+  'text-sm font-medium transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 ' +
+  'has-focus-visible:outline-acento'
+
+const CLASES_ACTIVA =
+  'cursor-pointer border-tinta/20 bg-superficie hover:border-tinta/50 ' +
+  'has-checked:border-tinta has-checked:bg-tinta has-checked:text-white'
+
+const CLASES_DESHABILITADA = 'cursor-not-allowed border-dashed border-tinta/25 bg-fondo text-tinta-suave'
+
+export default function SelectorTalla({ prenda, tallaElegida, onElegir, error }) {
   const nombreGrupo = useId()
   const idError = useId()
-  const disponibles = tallas.filter((t) => t.disponible)
+  const agotada = prenda.agotada
+  const opciones = agotada ? prenda.tallas : tallasElegibles(prenda)
 
-  if (disponibles.length === 0) {
-    return (
-      <p className="inline-flex rounded-full bg-tinta px-4 py-2 text-sm font-semibold text-white">Agotada</p>
-    )
-  }
+  if (opciones.length === 0) return null
 
   return (
-    <fieldset aria-describedby={error ? idError : undefined}>
+    <fieldset disabled={agotada} aria-describedby={error ? idError : undefined}>
       <legend className="mb-2 text-sm font-semibold">Talla</legend>
       <div className="flex flex-wrap gap-2">
-        {disponibles.map(({ talla }) => (
-          <label
-            key={talla}
-            className={
-              'inline-flex min-h-tactil min-w-tactil cursor-pointer items-center justify-center rounded-control border px-3 ' +
-              'text-sm font-medium transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 ' +
-              'has-focus-visible:outline-acento has-checked:border-tinta has-checked:bg-tinta has-checked:text-white ' +
-              'border-tinta/20 bg-superficie hover:border-tinta/50'
-            }
-          >
+        {opciones.map(({ talla }) => (
+          <label key={talla} className={`${CLASES_OPCION} ${agotada ? CLASES_DESHABILITADA : CLASES_ACTIVA}`}>
             <input
               type="radio"
               name={nombreGrupo}
               value={talla}
-              checked={tallaElegida === talla}
+              checked={!agotada && tallaElegida === talla}
               onChange={() => onElegir(talla)}
+              disabled={agotada}
               className="sr-only"
             />
             {talla}
