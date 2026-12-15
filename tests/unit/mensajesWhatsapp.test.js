@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { calcularResumen } from '../../src/utils/carrito.js'
 import {
   construirEnlaceWhatsApp,
+  construirMensajeConsulta,
   construirMensajePedido,
   numeroWhatsAppValido,
 } from '../../src/utils/mensajesWhatsapp.js'
@@ -137,5 +138,39 @@ describe('numeroWhatsAppValido', () => {
 
   it.each(['', undefined, '1234567', '1234567890123456', '+593 (99) 123', 'abc12345678'])('%s no es válido', (n) => {
     expect(numeroWhatsAppValido(n)).toBe(false)
+  })
+})
+
+// PLANTILLA-CONSULTA (contracts/whatsapp.md §3, FR-030, US5-1, US5-2).
+describe('construirMensajeConsulta', () => {
+  const vestido = { nombre: 'Vestido floral', precioCentavos: 6500, codigo: 'VES-002' }
+  const url = 'https://modalocal.example/prenda/VES-002'
+
+  it('con talla reproduce el ejemplo del contrato', () => {
+    expect(construirMensajeConsulta(vestido, 'S', url)).toBe(
+      'Hola, Moda Local. Quiero consultar por esta prenda: Vestido floral — $65.00 — Talla: S — Código: VES-002 — https://modalocal.example/prenda/VES-002',
+    )
+  })
+
+  it('sin talla omite el tramo de talla', () => {
+    for (const talla of [undefined, '', '   ']) {
+      const mensaje = construirMensajeConsulta(vestido, talla, url)
+      expect(mensaje).toBe(
+        'Hola, Moda Local. Quiero consultar por esta prenda: Vestido floral — $65.00 — Código: VES-002 — https://modalocal.example/prenda/VES-002',
+      )
+      expect(mensaje).not.toContain('Talla')
+    }
+  })
+
+  it('termina con el enlace /prenda/{código} y usa el formato de dólares', () => {
+    const mensaje = construirMensajeConsulta({ ...vestido, precioCentavos: 125000 }, 'M', url)
+    expect(mensaje).toContain('— $1,250.00 —')
+    expect(mensaje.endsWith('/prenda/VES-002')).toBe(true)
+  })
+
+  it('el enlace de WhatsApp conserva el mensaje al decodificarlo', () => {
+    const mensaje = construirMensajeConsulta({ ...vestido, nombre: 'Chaqueta color café' }, '38', url)
+    const enlace = construirEnlaceWhatsApp('+593 99 123 4567', mensaje)
+    expect(decodeURIComponent(enlace.split('?text=')[1])).toBe(mensaje)
   })
 })

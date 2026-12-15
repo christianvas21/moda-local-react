@@ -63,3 +63,21 @@ export function construirMensajePedido(lineas, totalCentavos, entrega) {
     AVISO_ENVIO,
   ].join('\n')
 }
+
+/**
+ * Mensaje de consulta según PLANTILLA-CONSULTA (§3). El tramo "— Talla: {talla}" solo aparece si el
+ * cliente eligió una talla (US5-2).
+ * @param {{ nombre: string, precioCentavos: number, codigo: string }} prenda
+ * @param {string} [talla] talla elegida; vacía o ausente se omite
+ * @param {string} urlDetalle enlace al detalle, por ejemplo "https://tienda/prenda/VES-002"
+ */
+export function construirMensajeConsulta(prenda, talla, urlDetalle) {
+  const tramos = [
+    `Hola, Moda Local. Quiero consultar por esta prenda: ${prenda.nombre}`,
+    formatearPrecio(prenda.precioCentavos),
+    ...(recortar(talla) ? [`Talla: ${recortar(talla)}`] : []),
+    `Código: ${prenda.codigo}`,
+    urlDetalle,
+  ]
+  return tramos.join(' — ')
+}
