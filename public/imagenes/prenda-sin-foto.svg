@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800" role="img" aria-labelledby="titulo">
+  <title id="titulo">Foto no disponible</title>
+  <rect width="600" height="800" fill="#f5f2ee"/>
+  <rect x="0.5" y="0.5" width="599" height="799" fill="none" stroke="#e7e5e4"/>
+  <!-- Gancho de ropa -->
+  <g fill="none" stroke="#a8a29e" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M300 300c0-22 14-36 32-36s32 14 32 32c0 20-14 30-32 38-18 8-32 18-32 36"/>
+    <path d="M300 370 150 470c-14 9-8 30 9 30h282c17 0 23-21 9-30L300 370z"/>
+  </g>
+</svg>

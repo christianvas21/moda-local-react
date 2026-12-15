@@ -39,7 +39,7 @@ Proyecto único de frontend en la raíz del repositorio: `src/`, `tests/unit/`, 
 - [X] T002 Configurar `vite.config.js` con los plugins de React y Tailwind y la sección `test` de Vitest apuntando a `tests/unit/**/*.test.js` (research.md D-02, D-16)
 - [X] T003 [P] Crear `.gitignore` (node_modules, dist, `.env`, `.env.*.local`) y `.env.example` con `VITE_SUPABASE_URL`, `VITE_SUPABASE_LLAVE_PUBLICA` y `VITE_WHATSAPP_TIENDA` con valores de ejemplo no reales (research.md D-15, Principio IV)
 - [X] T004 [P] Crear `src/index.css` con `@import "tailwindcss"` y los tokens de diseño en `@theme`: paleta sobria con contraste WCAG AA, tipografías, espaciados y radios definidos una sola vez (research.md D-02, D-17; Principio IX)
-- [ ] T005 [P] Crear la imagen de reemplazo neutra `public/imagenes/prenda-sin-foto.svg` (Edge Cases de la spec)
+- [X] T005 [P] Crear la imagen de reemplazo neutra `public/imagenes/prenda-sin-foto.svg` (Edge Cases de la spec)
 
 ---
 
