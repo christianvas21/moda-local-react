@@ -1,0 +1,95 @@
+import { useState } from 'react'
+import { Link, useParams } from 'react-router'
+import ImagenPrenda from '../components/prenda/ImagenPrenda.jsx'
+import SelectorTalla from '../components/prenda/SelectorTalla.jsx'
+import EstadoMensaje from '../components/ui/EstadoMensaje.jsx'
+import { usePrenda } from '../hooks/usePrenda.js'
+import { useTituloPagina } from '../hooks/useTituloPagina.js'
+import { formatearPrecio } from '../utils/formatoPrecio.js'
+
+// Detalle de una prenda (ruta "/prenda/:codigo"): US1-5 y US1-9.
+// El carrito (T041) y la consulta por WhatsApp (T073) se agregan en sus historias.
+
+function EnlaceVolver() {
+  return (
+    <Link
+      to="/"
+      className="inline-flex min-h-tactil items-center gap-1 text-sm font-medium text-tinta-suave hover:text-tinta"
+    >
+      <span aria-hidden="true">←</span> Volver al catálogo
+    </Link>
+  )
+}
+
+function DetalleCargando() {
+  return (
+    <div aria-busy="true" className="grid animate-pulse gap-6 md:grid-cols-2 md:gap-10">
+      <p className="sr-only" role="status">
+        Cargando la prenda…
+      </p>
+      <div aria-hidden="true" className="aspect-[3/4] rounded-tarjeta bg-borde" />
+      <div aria-hidden="true" className="flex flex-col gap-3">
+        <div className="h-8 w-3/4 rounded bg-borde" />
+        <div className="h-6 w-1/4 rounded bg-borde" />
+        <div className="h-20 w-full rounded bg-borde" />
+      </div>
+    </div>
+  )
+}
+
+function DetalleListo({ prenda }) {
+  const [tallaElegida, setTallaElegida] = useState('')
+
+  return (
+    <article className="grid gap-6 md:grid-cols-2 md:gap-10">
+      <ImagenPrenda nombre={prenda.nombre} fotoUrl={prenda.fotoUrl} prioritaria />
+
+      <div className="flex flex-col gap-5">
+        <div>
+          <h1 className="text-3xl font-semibold sm:text-4xl">{prenda.nombre}</h1>
+          <p className="mt-2 text-2xl font-semibold">{formatearPrecio(prenda.precioCentavos)}</p>
+          <p className="mt-1 text-sm text-tinta-suave">Código: {prenda.codigo}</p>
+        </div>
+
+        {prenda.descripcion && <p className="leading-relaxed text-tinta-suave">{prenda.descripcion}</p>}
+
+        <SelectorTalla tallas={prenda.tallas} tallaElegida={tallaElegida} onElegir={setTallaElegida} />
+      </div>
+    </article>
+  )
+}
+
+export default function DetallePrendaPage() {
+  const { codigo } = useParams()
+  const { estado, prenda, reintentar } = usePrenda(codigo)
+
+  const titulos = { cargando: 'Cargando prenda', error: 'Error', 'no-encontrada': 'Prenda no disponible' }
+  useTituloPagina(estado === 'listo' ? prenda.nombre : titulos[estado])
+
+  return (
+    <div className="flex flex-col gap-4">
+      <EnlaceVolver />
+
+      {estado === 'cargando' && <DetalleCargando />}
+
+      {estado === 'error' && (
+        <EstadoMensaje
+          tipo="error"
+          titulo="No pudimos cargar la prenda"
+          texto="Revisa tu conexión a internet e inténtalo de nuevo."
+          accion={{ etiqueta: 'Reintentar', onClick: reintentar }}
+        />
+      )}
+
+      {estado === 'no-encontrada' && (
+        <EstadoMensaje
+          titulo="Esta prenda no está disponible"
+          texto="Puede que se haya agotado o que ya no esté en el catálogo."
+          accion={{ etiqueta: 'Volver al catálogo', to: '/' }}
+        />
+      )}
+
+      {estado === 'listo' && <DetalleListo key={prenda.id} prenda={prenda} />}
+    </div>
+  )
+}
