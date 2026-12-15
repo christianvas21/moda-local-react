@@ -40,7 +40,8 @@ function traducirError(error) {
   if (codigo === 'invalid_credentials') {
     return { error: MENSAJES_AUTH.credencialesInvalidas, tipoError: TIPOS_ERROR.credenciales }
   }
-  if (codigo === 'user_already_exists' || codigo === 'email_exists') {
+  // Servidores antiguos responden sin código, solo con el texto "User already registered".
+  if (codigo === 'user_already_exists' || codigo === 'email_exists' || /already registered/i.test(error?.message ?? '')) {
     return { error: MENSAJES_AUTH.yaExiste, tipoError: TIPOS_ERROR.yaExiste }
   }
   if (codigo === 'email_address_invalid' || codigo === 'validation_failed') {
