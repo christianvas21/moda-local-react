@@ -1,14 +1,18 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import ImagenPrenda from '../components/prenda/ImagenPrenda.jsx'
+import SelectorCantidad from '../components/prenda/SelectorCantidad.jsx'
 import SelectorTalla from '../components/prenda/SelectorTalla.jsx'
+import Aviso from '../components/ui/Aviso.jsx'
+import Boton from '../components/ui/Boton.jsx'
 import EstadoMensaje from '../components/ui/EstadoMensaje.jsx'
+import { useCarrito } from '../hooks/useCarrito.jsx'
 import { usePrenda } from '../hooks/usePrenda.js'
 import { useTituloPagina } from '../hooks/useTituloPagina.js'
 import { formatearPrecio } from '../utils/formatoPrecio.js'
 
 // Detalle de una prenda (ruta "/prenda/:codigo"): US1-5 y US1-9.
-// El carrito (T041) y la consulta por WhatsApp (T073) se agregan en sus historias.
+// Agregar al carrito: US2-1 a US2-3 y US2-10. La consulta por WhatsApp (T073) se agrega en su historia.
 
 function EnlaceVolver() {
   return (
@@ -37,8 +41,81 @@ function DetalleCargando() {
   )
 }
 
+// Agregar al carrito (FR-009, US2-1 a US2-3, US2-10): pide talla, respeta los topes y confirma.
+function AgregarAlCarrito({ prenda, tallaElegida, onFaltaTalla }) {
+  const { agregar } = useCarrito()
+  const [cantidad, setCantidad] = useState(1)
+  // `id` cambia en cada intento para que el aviso se vuelva a anunciar aunque el texto sea igual.
+  const [resultado, setResultado] = useState(null)
+
+  const alAgregar = () => {
+    if (!tallaElegida) {
+      setResultado(null)
+      onFaltaTalla()
+      return
+    }
+    const { agregada, aviso } = agregar({
+      prendaId: prenda.id,
+      codigo: prenda.codigo,
+      talla: tallaElegida,
+      cantidad,
+      precioCentavos: prenda.precioCentavos,
+    })
+    setResultado({
+      id: Date.now(),
+      tipo: aviso ? 'alerta' : 'exito',
+      texto:
+        aviso ??
+        `Agregaste ${cantidad} ${cantidad === 1 ? 'unidad' : 'unidades'} en talla ${tallaElegida} al carrito.`,
+      agregada,
+    })
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      {!prenda.agotada && (
+        <div>
+          <p className="mb-2 text-sm font-semibold">
+            Cantidad
+          </p>
+          <SelectorCantidad
+            valor={cantidad}
+            onCambiar={(n) => {
+              setCantidad(n)
+              setResultado(null)
+            }}
+            etiqueta="Cantidad"
+          />
+        </div>
+      )}
+
+      <Boton onClick={alAgregar} disabled={prenda.agotada} className="w-full sm:w-auto sm:self-start">
+        Agregar al carrito
+      </Boton>
+
+      {resultado && (
+        <Aviso key={resultado.id} tipo={resultado.tipo}>
+          <span>{resultado.texto}</span>{' '}
+          {(resultado.agregada || resultado.tipo === 'alerta') && (
+            <Link to="/carrito" className="font-semibold underline underline-offset-4">
+              Ver carrito
+            </Link>
+          )}
+        </Aviso>
+      )}
+    </div>
+  )
+}
+
 function DetalleListo({ prenda }) {
   const [tallaElegida, setTallaElegida] = useState('')
+  const [errorTalla, setErrorTalla] = useState('')
+  const zonaTallas = useRef(null)
+
+  const pedirTalla = () => {
+    setErrorTalla('Elige una talla')
+    zonaTallas.current?.querySelector('input[type="radio"]')?.focus()
+  }
 
   return (
     <article className="grid gap-6 md:grid-cols-2 md:gap-10">
@@ -53,7 +130,19 @@ function DetalleListo({ prenda }) {
 
         {prenda.descripcion && <p className="leading-relaxed text-tinta-suave">{prenda.descripcion}</p>}
 
-        <SelectorTalla tallas={prenda.tallas} tallaElegida={tallaElegida} onElegir={setTallaElegida} />
+        <div ref={zonaTallas}>
+          <SelectorTalla
+            tallas={prenda.tallas}
+            tallaElegida={tallaElegida}
+            onElegir={(talla) => {
+              setTallaElegida(talla)
+              setErrorTalla('')
+            }}
+            error={errorTalla}
+          />
+        </div>
+
+        <AgregarAlCarrito prenda={prenda} tallaElegida={tallaElegida} onFaltaTalla={pedirTalla} />
       </div>
     </article>
   )
