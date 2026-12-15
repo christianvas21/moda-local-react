@@ -1,6 +1,6 @@
 # Implementation Plan: Tienda Moda Local v2
 
-**Branch**: `001-tienda-react-supabase` | **Date**: 2026-12-14 | **Spec**: [spec.md](./spec.md)
+**Branch**: `001-tienda-react-supabase` | **Date**: 2026-12-14 (actualizado 2026-12-15 por CR-001) | **Spec**: [spec.md](./spec.md)
 
 **Input**: Feature specification from `/specs/001-tienda-react-supabase/spec.md`
 
@@ -84,7 +84,8 @@ specs/001-tienda-react-supabase/
 │   └── almacenamiento-local.md     # Claves de localStorage / sessionStorage
 ├── checklists/
 │   ├── requirements.md
-│   └── calidad-spec.md
+│   ├── calidad-spec.md
+│   └── cr-001-disponibilidad.md    # Revisión de requisitos de CR-001
 └── tasks.md                        # Fase 2 (/speckit-tasks, no lo crea este comando)
 ```
 
@@ -99,7 +100,8 @@ vite.config.js                     # Plugins de React y Tailwind; configuración
 supabase/
 ├── migrations/
 │   ├── 20261214000100_esquema_catalogo.sql   # Tablas, restricciones, índices (data-model.md)
-│   └── 20261214000200_politicas_rls.sql      # RLS, políticas, revocaciones, bucket (contracts/base-de-datos.md)
+│   ├── 20261214000200_politicas_rls.sql      # RLS, políticas, revocaciones, bucket (contracts/base-de-datos.md)
+│   └── 20261215000100_disponibilidad_prendas.sql  # CR-001: columna prendas.disponible (D-19)
 └── seed.sql                                  # Categorías y prendas de la versión 1 (FR-045)
 public/
 └── imagenes/prenda-sin-foto.svg   # Imagen de reemplazo (Edge Cases)
@@ -208,3 +210,131 @@ No hay violaciones de la constitución que justificar.
   los límites de intentos del servicio.
 - **Hosting**: no está decidido; cualquier hosting estático con redirección a `index.html` sirve
   (D-03). La elección no afecta la spec.
+
+## Change Request CR-001
+
+**Fecha**: 2026-12-15 | **Spec**: [spec.md](./spec.md) §Change Request CR-001, User Story 6, FR-051 a
+FR-059, R-003, SC-012, SC-013 | **Decisiones**: [research.md](./research.md) D-19 a D-24
+
+Actualización incremental: las decisiones D-01 a D-18 y la estructura de arriba siguen vigentes. Esta
+sección solo agrega lo que exige CR-001.
+
+### Impacto técnico
+
+| Área | Cambio | Motivo |
+|------|--------|--------|
+| Base de datos | Columna `prendas.disponible boolean not null default true` en una migración **nueva** | FR-051, R-003; D-19 |
+| Seguridad (RLS) | Sin políticas nuevas; la de lectura de prendas activas cubre la columna; revocación repetida | FR-041, FR-052, Principio IV; D-20 |
+| Datos iniciales | `seed.sql` incluye la columna y marca `CHA-001` como agotada por el dueño | FR-045, US6; D-24 |
+| Lógica de dominio | Regla combinada "Agotado" en una función pura nueva, usada por catálogo, detalle, carrito y envío | FR-051, FR-055; D-21 |
+| Interfaz | Etiqueta "Disponible"/"Agotado", detalle deshabilitado accesible, aviso en finalizar compra, advertencia de consulta | FR-052 a FR-054, FR-057 a FR-059; D-23 |
+| Envío por WhatsApp | Comprobación de disponibilidad al pulsar, con pestaña preparada en el mismo toque | FR-057; D-22 |
+| Rutas y almacenamiento | Sin rutas ni claves nuevas; la marca de pedido pendiente se guarda solo si la comprobación pasa | FR-028, FR-057 |
+| Rendimiento | Una consulta pequeña extra al enviar (solo las prendas del carrito); el catálogo no cambia de tamaño | SC-003 |
+
+### Migración nueva (sin tocar las existentes)
+
+```text
+supabase/migrations/
+├── 20261214000100_esquema_catalogo.sql      # sin cambios (ya ejecutada en Supabase)
+├── 20261214000200_politicas_rls.sql         # sin cambios (ya ejecutada en Supabase)
+└── 20261215000100_disponibilidad_prendas.sql  # NUEVA (CR-001)
+```
+
+Contenido esperado de la migración nueva (detalle en [data-model.md](./data-model.md) y
+[contracts/base-de-datos.md](./contracts/base-de-datos.md)):
+
+1. `alter table public.prendas add column if not exists disponible boolean not null default true;`
+   todas las filas existentes quedan "Disponible" (FR-051).
+2. `comment on column public.prendas.disponible` explicando la regla combinada y que la cambia el
+   dueño desde el panel (R-003); `comment on table public.tallas_prenda` actualizado a "Agotado".
+3. `revoke insert, update, delete, truncate on public.prendas from anon, authenticated;`
+   (idempotente, defensa en profundidad).
+
+Las migraciones de 2026-12-14 no se editan: ya se ejecutaron en Supabase y editarlas dejaría el
+repositorio distinto de la base real (D-06, Principio VIII). La nueva se ejecuta una sola vez en la
+base existente y, en una base nueva, después de las otras dos y antes del seed
+([quickstart.md](./quickstart.md) §2).
+
+### Ajuste de los datos iniciales
+
+`supabase/seed.sql` (D-24):
+
+- agrega `disponible` a la lista de columnas de `insert into public.prendas` (por lo tanto el seed
+  requiere la migración nueva);
+- `CHA-001` con `disponible = false`: prenda agotada por el dueño con todas sus tallas disponibles
+  (US6-4, US6-7);
+- `ZAP-002` sigue sin tallas disponibles (US6-10, "Agotado" por tallas) y `CAM-002` sigue con una
+  talla agotada en una prenda "Disponible" (US6-10);
+- el encabezado de casos de prueba cambia "Agotada" por "Agotado" y documenta `CHA-001`;
+- sigue con `on conflict do nothing`: en una base ya cargada no cambia filas, por eso `CHA-001` se
+  marca a mano en el panel (quickstart §2.1). La tarea pendiente T079 (catálogo real) hereda la
+  columna.
+
+### Archivos que cambian
+
+| Archivo | Tipo | Cambio | Requisitos |
+|---------|------|--------|------------|
+| `src/utils/disponibilidad.js` | **nuevo** | `estaAgotada`, `tallasElegibles`, `lineaDisponible` (D-21) | FR-051, FR-055 |
+| `tests/unit/disponibilidad.test.js` | **nuevo** | Las cuatro combinaciones de FR-051, prenda inexistente, talla no disponible | FR-051, CHK010 |
+| `src/utils/textosFijos.js` | cambia | ETIQUETA-DISPONIBLE, ETIQUETA-AGOTADO, MSJ-SIN-EXISTENCIAS, MSJ-PEDIDO-CON-AGOTADOS, ADVERTENCIA-CONSULTA-AGOTADO | Textos fijos, Principio V |
+| `src/utils/carrito.js` | cambia | `calcularResumen` usa `lineaDisponible`; el aviso de precio ya existente cubre la línea que vuelve a estar disponible | FR-055, US6-5, US6-8 |
+| `tests/unit/carrito.test.js` | cambia | Línea de prenda agotada fuera del total; vuelve a contar al quedar disponible, con aviso de precio | FR-055 |
+| `src/services/catalogoService.js` | cambia | Lee `disponible`; `aPrenda` usa `estaAgotada`; nueva `verificarDisponibilidad(prendaIds)` | FR-051, FR-056, FR-057 |
+| `src/services/whatsappService.js` | cambia | Nueva `prepararVentana()` → `{ abrir(url), cancelar() }`; `abrirWhatsApp` sigue para la consulta | FR-057; D-22, D-13 |
+| `src/components/prenda/EtiquetaDisponibilidad.jsx` | **nuevo** | Etiqueta de texto con contraste AA | FR-052, FR-053, FR-059 |
+| `src/components/catalogo/TarjetaPrenda.jsx` | cambia | Usa la etiqueta (siempre, también "Disponible") en lugar de la píldora "Agotada" | FR-052, FR-059 |
+| `src/components/prenda/SelectorTalla.jsx` | cambia | Prenda agotada: tallas visibles y deshabilitadas | FR-054 |
+| `src/components/prenda/SelectorCantidad.jsx` | cambia | Propiedad `deshabilitado` | FR-054 |
+| `src/pages/DetallePrendaPage.jsx` | cambia | Etiqueta junto al precio; botón `aria-disabled` + MSJ-SIN-EXISTENCIAS asociado; el manejador rechaza agregar | FR-053, FR-054, FR-059 |
+| `src/pages/FinalizarCompraPage.jsx` | cambia | Flujo de D-22; aviso de error MSJ-PEDIDO-CON-AGOTADOS con "Ir al carrito"; MSJ-SIN-CONEXIÓN si falla la comprobación | FR-057, US6-6 |
+| `src/hooks/useCatalogo.js` | cambia | Permite reemplazar en memoria las prendas devueltas por la comprobación, para que el carrito las marque | FR-056, FR-057 |
+| `src/components/prenda/DialogoConsultaAgotado.jsx` | **nuevo** (Fase 7) | Advertencia con "Consultar de todos modos" / "Cancelar" | FR-058 |
+| `src/components/prenda/BotonConsultaWhatsApp.jsx` | ya planeado (T072) | Si la prenda está agotada, abre el diálogo antes de WhatsApp | FR-058 |
+| `supabase/migrations/20261215000100_disponibilidad_prendas.sql` | **nuevo** | Columna, comentarios, revocación | FR-051, Principio IV |
+| `supabase/seed.sql` | cambia | Columna y caso `CHA-001` | FR-045 |
+
+Sin cambios: `App.jsx` y rutas, `almacenamientoLocal.js`, `mensajesWhatsapp.js` (las plantillas no
+cambian, FR-058), `authService.js`, `useSesion.jsx`, `RutaProtegida.jsx`.
+
+### Cómo se mantiene la seguridad RLS (Principio IV, NO NEGOCIABLE)
+
+- La tabla `prendas` conserva RLS activado y su única política, `SELECT ... using (activa = true)`.
+  Una política de PostgreSQL se aplica a filas, no a columnas: la columna nueva queda legible solo
+  en las filas activas y no hace falta otra política.
+- La política **no** filtra por `disponible`: una prenda "Agotado" debe verse (FR-052); "activa"
+  sigue decidiendo si se ve y "disponible" si se puede pedir (Key Entities).
+- Escritura: no hay políticas de `INSERT`/`UPDATE`/`DELETE` y los privilegios están revocados por
+  tabla, lo que incluye la columna nueva; la migración repite la revocación. Solo el dueño la cambia
+  desde el panel (R-003, FR-041).
+- Nueva prueba de contrato 5: `update prendas set disponible = false` con la llave pública, con y
+  sin sesión, no afecta filas ([contracts/base-de-datos.md](./contracts/base-de-datos.md) §4).
+- La comprobación de FR-057 usa la misma llave pública y la misma política: no hay funciones del
+  servidor ni llaves secretas (Principio III, D-15).
+
+### Constitution Check (CR-001)
+
+Revisión previa y posterior al diseño de CR-001: **PASA**, sin violaciones.
+
+| Principio | Cómo lo cumple CR-001 |
+|-----------|----------------------|
+| I. Primero el Celular | Etiqueta y mensajes diseñados desde 360 px (FR-037); se validan en V8 en celular y escritorio |
+| II. Componentes pequeños | Dos componentes nuevos de una responsabilidad; datos solo en `services/` y `hooks/` |
+| III. Sin backend propio | Una columna y una consulta con la librería oficial; sin funciones ni servidor (R-003) |
+| IV. Seguridad por defecto | RLS sin cambios que la debiliten, revocación repetida, prueba de contrato 5; solo llave pública |
+| V. Interfaz en español | Cinco textos fijos nuevos centralizados; "Agotado" único en toda la tienda |
+| VI. Código entendible | Columna con el mismo nombre que la de tallas; regla en una sola función |
+| VII. Verificable en el navegador | Bloque V8 de quickstart con US6-1 a US6-10, SC-012 y SC-013; pruebas unitarias de la regla |
+| VIII. Trazabilidad | Migración nueva en lugar de editar las ejecutadas; commits `plan:` y `T0NN:` |
+| IX. Diseño | Tokens existentes de `@theme`; contraste AA en la etiqueta y estados deshabilitados claros |
+
+### Riesgos de CR-001
+
+- **Pestaña en blanco** (D-22): cuando la comprobación bloquea el envío, se ve abrirse y cerrarse una
+  pestaña por un instante. Aceptado; se verifica en V8 que se cierra y que el aviso aparece.
+- **Orden de ejecución**: el seed nuevo falla si se ejecuta antes de la migración nueva; está
+  señalado en quickstart §2.
+- **Precio durante la comprobación**: la comprobación solo evalúa disponibilidad (FR-057); los
+  precios siguen la regla de FR-014 con el catálogo cargado en la pantalla.
+- **Tareas**: falta ejecutar `/speckit-tasks` para agregar las tareas de CR-001 (User Story 6) a
+  `tasks.md`; las tareas de las Fases 6 a 8 siguen pendientes y T072 y T073 se amplían con FR-058.

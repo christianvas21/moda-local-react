@@ -257,3 +257,135 @@ se descartaron. No quedan puntos `NEEDS CLARIFICATION` en el contexto técnico.
   seed hay que copiar su lista de productos y sus fotos (por ejemplo en `legacy/v1/`, solo como
   referencia) o entregarla al equipo. Mientras tanto, el seed incluye al menos una prenda por
   categoría marcada como provisional, suficiente para las pruebas.
+
+---
+
+# Change Request CR-001: disponibilidad "Disponible" / "Agotado" (2026-12-15)
+
+Decisiones nuevas para CR-001 (spec, sección "Change Request CR-001", FR-051 a FR-059, R-003). No
+cambian D-01 a D-18: las amplían. Ninguna deja puntos `NEEDS CLARIFICATION`.
+
+## D-19. Disponibilidad como columna booleana `prendas.disponible` en una migración nueva
+
+- **Decision**: nueva migración `supabase/migrations/20261215000100_disponibilidad_prendas.sql` con
+  `alter table public.prendas add column if not exists disponible boolean not null default true`,
+  su `comment on column` y un comentario actualizado de `tallas_prenda` ("Agotado" en lugar de
+  "Agotada"). Las migraciones de 2026-12-14 no se modifican.
+- **Rationale**:
+  - R-003 y FR-051: es "un dato más de la prenda" que el dueño cambia en el mismo panel, sin
+    inventario aparte ni panel de administración (Principio III).
+  - Mismo nombre y tipo que `tallas_prenda.disponible`, que el dueño ya usa: un interruptor
+    verdadero/falso en el editor de tablas, sin texto que escribir ni errores de tipeo (Principio
+    VI, código y datos entendibles).
+  - `not null default true` deja "Disponible" tanto a las prendas nuevas como a las que ya existen
+    al ejecutar la migración (FR-051, CHK002 de la revisión de CR-001). En PostgreSQL agregar una
+    columna con valor por defecto constante no reescribe la tabla.
+  - Una migración nueva y no editar las anteriores: las de 2026-12-14 ya se ejecutaron en Supabase;
+    editarlas dejaría el repositorio distinto de la base real y rompería la trazabilidad (D-06,
+    Principio VIII). `if not exists` permite volver a ejecutarla sin error.
+- **Alternatives considered**: columna `text` con `check (disponibilidad in ('disponible',
+  'agotado'))` (más legible en SQL, pero el dueño tendría que escribir la palabra exacta); tipo
+  `enum` de PostgreSQL (difícil de cambiar después); tabla de inventario con cantidades (excluida
+  por el alcance del CR y R-003).
+
+## D-20. Seguridad: las políticas RLS no cambian
+
+- **Decision**: no se crean ni modifican políticas. La política existente "Lectura publica de
+  prendas activas" (`using (activa = true)`) cubre la nueva columna y **no** filtra por
+  `disponible`, porque las prendas "Agotado" MUST seguir viéndose (FR-052). La revocación de
+  `insert, update, delete, truncate` es por tabla y alcanza también a la columna nueva. La
+  migración repite, como defensa en profundidad e idempotente, `revoke insert, update, delete,
+  truncate on public.prendas from anon, authenticated`, y no toca `enable row level security`.
+- **Rationale**: Principio IV (toda tabla con RLS; lo que no tiene política queda denegado);
+  FR-041 (los clientes solo leen); SC-011. Se agrega una 5.ª prueba de contrato: cambiar
+  `disponible` con la llave pública falla ([contracts/base-de-datos.md](./contracts/base-de-datos.md) §4).
+- **Alternatives considered**: ocultar las prendas agotadas con la política (contradice FR-052);
+  vista SQL con el estado combinado (agrega un objeto más que proteger, sin beneficio: el estado
+  combinado se calcula en el navegador, D-21).
+
+## D-21. Estado combinado calculado en una función pura `src/utils/disponibilidad.js`
+
+- **Decision**: nuevo módulo de funciones puras, probado con Vitest (D-16):
+  - `estaAgotada(prenda)` → `true` si `prenda.disponible === false` o si ninguna talla tiene
+    `disponible = true` (FR-051, regla combinada de la aclaración 2026-12-15).
+  - `tallasElegibles(prenda)` → `[]` si la prenda está agotada; si no, solo las tallas disponibles
+    (FR-051, FR-006, Key Entities "Talla disponible").
+  - `lineaDisponible(linea, prenda)` → `false` si la prenda no existe (inactiva), está agotada o
+    la talla no está disponible (FR-014, FR-055).
+  `catalogoService.aPrenda` lee la columna `disponible` y usa `estaAgotada` para la propiedad
+  `agotada` que ya consumen las pantallas; `utils/carrito.js` (`calcularResumen`) usa
+  `lineaDisponible`.
+- **Rationale**: una sola definición de "Agotado" para catálogo, detalle, carrito y envío evita
+  que las pantallas se contradigan (FR-055, CHK018); es lógica pura, así que se prueba sin red
+  (Principio VII). Se conserva el nombre `agotada` ya usado en el código para no reescribir las
+  pantallas (Principio VI).
+- **Alternatives considered**: calcular el estado en cada componente (duplica la regla); columna
+  generada en la base (no puede depender de otra tabla, `tallas_prenda`).
+
+## D-22. Comprobación al enviar el pedido con una "ventana preparada" en el mismo toque
+
+- **Decision**: al pulsar "Enviar pedido por WhatsApp" con datos válidos (FR-057):
+  1. En el mismo evento de clic se abre una pestaña en blanco con `window.open('', '_blank')` y se
+     escribe en ella "Preparando tu pedido…" (`whatsappService.prepararVentana()`).
+  2. Se consulta la disponibilidad vigente solo de las prendas del carrito
+     (`catalogoService.verificarDisponibilidad(prendaIds)`), con un tiempo máximo de 8 s.
+  3. Si todas las líneas siguen disponibles: se guarda la marca de pedido pendiente, se pone
+     `ventana.opener = null` y se navega la pestaña al enlace `wa.me` (`ventana.location.replace`).
+  4. Si alguna prenda está "Agotado" (o inactiva o sin la talla): se cierra la pestaña, **no** se
+     guarda la marca (FR-028), se muestra MSJ-PEDIDO-CON-AGOTADOS con "Ir al carrito" y se
+     actualiza el catálogo en memoria para que el carrito marque las líneas "No disponible".
+  5. Si la consulta falla o vence el tiempo: se cierra la pestaña y se muestra MSJ-SIN-CONEXIÓN
+     (FR-057, FR-049); carrito y datos de entrega se conservan.
+- **Rationale**:
+  - FR-057 exige comprobar al pulsar y, a la vez, no obligar a pulsar dos veces. Abrir una pestaña
+    después de esperar una respuesta de red ya no cuenta como acción directa del cliente y varios
+    navegadores la bloquean (sobre todo Safari, incluido en la plataforma objetivo). La pestaña
+    abierta en el mismo clic nunca se bloquea y se reutiliza.
+  - Mantiene D-13: WhatsApp se abre en una pestaña nueva dentro del mismo clic. `opener = null`
+    antes de navegar equivale a `noopener` (Principio IV).
+  - Solo se consultan las prendas del pedido, una consulta pequeña (SC-003 no se afecta).
+- **Costo aceptado**: en los casos de bloqueo o sin conexión, el cliente ve abrirse y cerrarse una
+  pestaña en blanco por un instante. Son casos poco frecuentes y es preferible a perder la
+  comprobación o pedir dos toques.
+- **Alternatives considered**: comprobar y luego `window.open` (lo bloquea Safari); refrescar el
+  catálogo cada cierto tiempo (no garantiza el estado al pulsar: falla US6-6); suscripción en tiempo
+  real a `prendas` (más configuración y aún hay carrera de milisegundos); navegar la misma pestaña a
+  `wa.me` (cambia D-13 y saca al cliente de la tienda).
+
+## D-23. Interfaz del CR: etiqueta común, control deshabilitado accesible y advertencia de consulta
+
+- **Decision**:
+  - Componente nuevo `src/components/prenda/EtiquetaDisponibilidad.jsx`: texto ETIQUETA-DISPONIBLE
+    o ETIQUETA-AGOTADO con tokens de `@theme` (texto oscuro sobre fondo claro, contraste AA), usado
+    en `TarjetaPrenda` y en el detalle junto al precio (FR-052, FR-053, FR-059). En la tarjeta va
+    dentro del enlace, después del precio, para que el lector de pantalla lea nombre, precio y
+    disponibilidad en ese orden.
+  - Detalle "Agotado": `SelectorTalla` muestra las tallas deshabilitadas en lugar de la píldora
+    "Agotada"; `SelectorCantidad` recibe `deshabilitado`; "Agregar al carrito" usa
+    `aria-disabled="true"` (sigue enfocable) y `aria-describedby` apunta a MSJ-SIN-EXISTENCIAS, que
+    se muestra pegado al botón. El manejador también rechaza la acción, no solo el estilo (FR-054,
+    FR-059).
+  - Consulta de una prenda "Agotado": `BotonConsultaWhatsApp` (Fase 7) abre un diálogo nuevo
+    `src/components/prenda/DialogoConsultaAgotado.jsx`, basado en `ui/Dialogo.jsx` con
+    `permitirEscape`. "Consultar de todos modos" abre WhatsApp en ese clic (D-13); "Cancelar",
+    Escape o tocar fuera lo cierran y el foco vuelve al botón (FR-058).
+  - Textos nuevos en `src/utils/textosFijos.js`; "Agotada" desaparece del código (aclaración
+    2026-12-15).
+- **Rationale**: FR-052 a FR-054, FR-058, FR-059, FR-043, FR-044; Principios I, II (componentes
+  pequeños), V (textos centralizados) y IX. Un botón con `disabled` nativo no recibe foco, así que
+  su mensaje no se anunciaría; `aria-disabled` lo resuelve.
+- **Alternatives considered**: ocultar el botón (el cliente no sabría por qué no puede comprar);
+  `disabled` nativo con el mensaje solo visual (no cumple FR-059).
+
+## D-24. Datos iniciales: columna nueva en el seed y un caso de prueba marcado por el dueño
+
+- **Decision**: `supabase/seed.sql` agrega `disponible` a la inserción de prendas y marca
+  `CHA-001` como `disponible = false` (tiene todas sus tallas disponibles: prueba US6-4 y US6-7).
+  Se conservan `ZAP-002` (sin tallas disponibles → "Agotado", US6-10) y `CAM-002` (una talla
+  agotada en una prenda "Disponible", US6-10). El encabezado del seed dice "Agotado". El seed
+  sigue usando `on conflict do nothing`: no pisa lo que el dueño ya cambió en una base existente.
+- **Rationale**: FR-045 (datos para probar los criterios), US6 Independent Test. Como el seed no
+  actualiza filas existentes, en una base ya cargada el caso `CHA-001` se marca a mano en el panel
+  ([quickstart.md](./quickstart.md) §2.1), lo que además prueba el flujo real del dueño (R-003).
+- **Alternatives considered**: un `update` en el seed (al volver a ejecutarlo deshace cambios del
+  dueño); poner el `update` en la migración (mezcla datos de prueba con esquema, contra D-06).

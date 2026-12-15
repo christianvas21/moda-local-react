@@ -1,6 +1,7 @@
 # Data Model: Tienda Moda Local v2
 
-**Feature**: [spec.md](./spec.md) | **Plan**: [plan.md](./plan.md) | **Date**: 2026-12-14
+**Feature**: [spec.md](./spec.md) | **Plan**: [plan.md](./plan.md) | **Date**: 2026-12-14 (actualizado
+2026-12-15 por CR-001: `prendas.disponible` y regla combinada "Agotado")
 
 Hay dos lugares donde viven datos:
 
@@ -40,6 +41,7 @@ categorias 1 ──── * prendas 1 ──── * tallas_prenda
 | `categoria_id` | `smallint` | Obligatorio, referencia a `categorias.id` (`ON DELETE RESTRICT`). |
 | `activa` | `boolean` | Obligatorio, por defecto `true`. Si es `false`, ningún cliente puede leerla (FR-008, FR-041). |
 | `creada_en` | `timestamptz` | Obligatorio, por defecto `now()`. Define el orden del catálogo, de la más reciente a la más antigua (FR-001). |
+| `disponible` | `boolean` | **CR-001.** Obligatorio, por defecto `true`. `false` = el dueño la marcó "Agotado" (FR-051, R-003). Las prendas existentes quedan en `true` al agregarse la columna. No cambia la visibilidad: una prenda activa con `disponible = false` se ve, pero no se puede pedir (FR-052). Se agrega en la migración `20261215000100_disponibilidad_prendas.sql` (D-19). |
 
 Índices: `prendas (activa, creada_en desc)` para la consulta del catálogo; único en `codigo`.
 
@@ -57,10 +59,24 @@ Restricción única: `(prenda_id, talla)`.
 
 ### Reglas derivadas (calculadas en el navegador)
 
-- **Prenda "Agotada"**: prenda activa sin ninguna fila de `tallas_prenda` con `disponible = true`.
-  No se puede agregar al carrito (Edge Cases, FR-009).
-- **Línea "No disponible"**: línea del carrito cuya prenda ya no se puede leer (inactiva o borrada)
-  o cuya talla no existe o tiene `disponible = false` (FR-014, FR-029).
+Las calcula `src/utils/disponibilidad.js` (D-21), una sola vez para todas las pantallas.
+
+- **Prenda "Agotado"** (CR-001, FR-051): prenda activa con `prendas.disponible = false` **o** sin
+  ninguna fila de `tallas_prenda` con `disponible = true`. En otro caso es "Disponible".
+
+  | `prendas.disponible` | ¿Alguna talla disponible? | Estado para el cliente | Tallas elegibles |
+  |----------------------|---------------------------|------------------------|------------------|
+  | `true` | sí | Disponible | solo las disponibles |
+  | `true` | no | Agotado | ninguna |
+  | `false` | sí | Agotado | ninguna |
+  | `false` | no | Agotado | ninguna |
+
+  Una prenda "Agotado" muestra ETIQUETA-AGOTADO, sus tallas y la cantidad deshabilitadas y no se
+  puede agregar al carrito (FR-054).
+- **Línea "No disponible"**: línea del carrito cuya prenda ya no se puede leer (inactiva o borrada),
+  está "Agotado" (FR-055) o cuya talla no existe o tiene `disponible = false` (FR-014, FR-029). Si
+  la prenda vuelve a estar disponible, la línea vuelve al total con el precio vigente y el aviso
+  "El precio cambió" si corresponde (FR-055).
 
 ### Acceso (RLS)
 
@@ -69,7 +85,7 @@ Resumen; detalle y SQL esperado en [contracts/base-de-datos.md](./contracts/base
 | Tabla | `SELECT` (anon y authenticated) | `INSERT` / `UPDATE` / `DELETE` |
 |-------|----------------------------------|--------------------------------|
 | `categorias` | Todas las filas | Denegado (sin política, privilegios revocados) |
-| `prendas` | Solo `activa = true` | Denegado |
+| `prendas` | Solo `activa = true` (incluye la columna `disponible`; **no** filtra por ella, FR-052) | Denegado, también para `disponible` (D-20) |
 | `tallas_prenda` | Solo si su prenda está activa | Denegado |
 
 ### Ciclo de vida de una prenda (lo maneja el dueño en el panel)
@@ -78,8 +94,12 @@ Resumen; detalle y SQL esperado en [contracts/base-de-datos.md](./contracts/base
 creada (activa=true) ──desactivar──▶ inactiva (invisible para clientes)
         ▲                                   │
         └────────────reactivar──────────────┘
-talla: disponible=true ◀──────▶ disponible=false (agotada)
+talla: disponible=true ◀──────▶ disponible=false (talla agotada)
+prenda: disponible=true ◀─────▶ disponible=false (marcada "Agotado" por el dueño, CR-001)
 ```
+
+`activa` decide si la prenda se ve; `disponible` (de la prenda y de sus tallas) decide si se puede
+pedir (Key Entities de la spec).
 
 ---
 
@@ -96,7 +116,8 @@ talla: disponible=true ◀──────▶ disponible=false (agotada)
 | `precioAlAgregarCentavos` | `integer` | Precio en centavos al momento de agregar; solo para avisar "El precio cambió" (FR-014). |
 
 Reglas del carrito: máximo 20 líneas (MSJ-CARRITO-LLENO). Precio vigente, nombre, foto y
-disponibilidad se toman del catálogo al mostrar. Subtotal = precio vigente × cantidad; total = suma
+disponibilidad (incluido el estado "Agotado" de la prenda, FR-055) se toman del catálogo al mostrar.
+El formato guardado no cambia con CR-001. Subtotal = precio vigente × cantidad; total = suma
 de subtotales de líneas disponibles, en centavos (FR-012, FR-014, D-11). El carrito no cambia al
 iniciar o cerrar sesión (FR-013).
 
@@ -109,7 +130,8 @@ iniciar o cerrar sesión (FR-013).
 Transiciones (FR-028):
 
 ```text
-sin pendiente ──"Enviar pedido por WhatsApp"──▶ pendiente
+sin pendiente ──"Enviar pedido por WhatsApp" y comprobación OK──▶ pendiente
+sin pendiente ──comprobación con prendas "Agotado" o sin conexión──▶ sin pendiente (FR-057)
 pendiente ──"Sí, ya lo envié"──▶ sin pendiente + carrito vacío + datos de entrega borrados
 pendiente ──"No, volver a intentar"──▶ sin pendiente (carrito y datos se conservan)
 pendiente ──cerrar y reabrir la tienda──▶ pendiente (la pregunta reaparece)

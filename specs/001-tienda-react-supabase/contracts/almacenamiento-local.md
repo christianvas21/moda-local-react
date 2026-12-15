@@ -9,7 +9,7 @@ romper datos guardados.
 | Clave | Dónde | Contenido | Se crea | Se borra |
 |-------|-------|-----------|---------|----------|
 | `moda-local:carrito:v1` | `localStorage` | `{ "lineas": [ { "prendaId", "codigo", "talla", "cantidad", "precioAlAgregarCentavos" } ] }` | Al agregar la primera prenda | Al quedar vacío o con "Sí, ya lo envié" |
-| `moda-local:pedido-pendiente:v1` | `localStorage` | `{ "abiertoEn": "2026-12-14T15:30:00.000Z" }` | Justo antes de abrir WhatsApp con el pedido | Al responder "Sí, ya lo envié" o "No, volver a intentar" |
+| `moda-local:pedido-pendiente:v1` | `localStorage` | `{ "abiertoEn": "2026-12-14T15:30:00.000Z" }` | Justo antes de abrir WhatsApp con el pedido, solo si pasa la comprobación de disponibilidad (CR-001, FR-057) | Al responder "Sí, ya lo envié" o "No, volver a intentar" |
 | `moda-local:entrega:v1` | `sessionStorage` | `{ "nombreCompleto", "telefono", "direccion", "referencias" }` | Al escribir en finalizar compra | "Sí, ya lo envié", cerrar sesión o cerrar el navegador |
 | (claves de Supabase `sb-*`) | `localStorage` | Sesión del cliente, la gestiona la librería | Al iniciar sesión o crear cuenta | Al cerrar sesión |
 

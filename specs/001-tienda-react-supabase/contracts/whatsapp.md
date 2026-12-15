@@ -61,11 +61,36 @@ Hola, Moda Local. Quiero consultar por esta prenda: Vestido floral — $65.00 �
 - Sin talla elegida se omite el tramo `— Talla: {talla}` (US5-2).
 - `urlDetalle` = `window.location.origin + '/prenda/' + codigo` (FR-030).
 
-## 4. Flujo de envío del pedido
+## 4. Flujo de envío del pedido (actualizado por CR-001, D-22)
 
 1. El cliente pulsa "Enviar pedido por WhatsApp" con datos válidos.
-2. Se guarda la marca `moda-local:pedido-pendiente:v1` (ver
-   [almacenamiento-local.md](./almacenamiento-local.md)).
-3. Se abre el enlace.
-4. Al volver a la pestaña o al abrir la tienda, si existe la marca, se muestra "¿Enviaste tu
+2. En ese mismo clic, `whatsappService.prepararVentana()` abre una pestaña en blanco
+   (`window.open('', '_blank')`) con el texto "Preparando tu pedido…" y devuelve
+   `{ abrir(url), cancelar() }`.
+3. Se comprueba la disponibilidad vigente con `catalogoService.verificarDisponibilidad(prendaIds)`
+   ([base-de-datos.md](./base-de-datos.md) §3), con tiempo máximo de 8 s (FR-057).
+4. Según el resultado:
+   - **Todo disponible**: se guarda la marca `moda-local:pedido-pendiente:v1` (ver
+     [almacenamiento-local.md](./almacenamiento-local.md)), se arma el mensaje con las líneas
+     disponibles y `abrir(url)` pone `opener = null` y navega la pestaña a `wa.me` (equivale a
+     `noopener`, §1).
+   - **Alguna prenda "Agotado", inactiva o sin la talla**: `cancelar()` cierra la pestaña; no se
+     guarda la marca; la pantalla muestra MSJ-PEDIDO-CON-AGOTADOS junto al botón con el enlace
+     "Ir al carrito"; carrito y datos de entrega se conservan.
+   - **Error o tiempo agotado**: `cancelar()`; MSJ-SIN-CONEXIÓN; no se guarda la marca; carrito y
+     datos de entrega se conservan.
+5. Al volver a la pestaña o al abrir la tienda, si existe la marca, se muestra "¿Enviaste tu
    pedido?" (FR-028).
+
+Ningún mensaje de pedido puede contener una prenda "Agotado" según la comprobación del paso 3
+(SC-012).
+
+## 5. Consulta de una prenda "Agotado" (CR-001)
+
+- Si la prenda está "Agotado" (regla de [data-model.md](../data-model.md) §1), "Consultar por
+  WhatsApp" abre primero el diálogo con ADVERTENCIA-CONSULTA-AGOTADO (FR-058).
+- "Consultar de todos modos" abre `construirMensajeConsulta` (§3) **sin cambios** con
+  `abrirWhatsApp` dentro de ese clic (§1).
+- "Cancelar", Escape o tocar fuera cierran el diálogo sin abrir WhatsApp; el foco vuelve al botón.
+- Si `whatsappDisponible = false`, el botón sigue desactivado con MSJ-WHATSAPP-NO-DISPONIBLE y el
+  diálogo no aparece (FR-031).

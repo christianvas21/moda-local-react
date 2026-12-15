@@ -15,10 +15,11 @@ validación remiten a los escenarios de aceptación de la spec en lugar de repet
 
 ## 2. Preparar Supabase
 
-1. En el editor SQL del panel, ejecutar en este orden:
+1. **Base nueva**: en el editor SQL del panel, ejecutar en este orden:
    1. `supabase/migrations/20261214000100_esquema_catalogo.sql`
    2. `supabase/migrations/20261214000200_politicas_rls.sql`
-   3. `supabase/seed.sql`
+   3. `supabase/migrations/20261215000100_disponibilidad_prendas.sql` (CR-001)
+   4. `supabase/seed.sql` (necesita la migración 3: usa la columna `disponible`)
    (Con la CLI de Supabase es equivalente: `supabase db push` y luego el seed.)
 2. Authentication → Providers → Email: **desactivar "Confirm email"** (D-08) y fijar la longitud
    mínima de contraseña en 8.
@@ -28,6 +29,23 @@ validación remiten a los escenarios de aceptación de la spec en lugar de repet
    ellas.
 5. Project Settings → API: copiar la URL del proyecto y la **llave pública** (publishable / anon).
    **Nunca** copiar la llave secreta / `service_role`.
+
+### 2.1 Actualizar una base existente para CR-001 (pasos manuales)
+
+Para la base que ya tiene las migraciones de 2026-12-14 y el seed:
+
+1. SQL Editor: ejecutar **solo** `supabase/migrations/20261215000100_disponibilidad_prendas.sql`.
+   No volver a ejecutar ni editar las migraciones anteriores.
+2. Table Editor → `prendas`: confirmar que existe la columna `disponible` y que todas las filas
+   quedaron en `true` (FR-051).
+3. Table Editor → `prendas` → fila `CHA-001`: cambiar `disponible` a `false` y guardar. Es el caso de
+   prueba "agotada por el dueño" (D-24); el seed no lo aplica en una base ya cargada.
+4. Database → Tables: `prendas` sigue con RLS activado y sin políticas nuevas (D-20).
+
+**Cómo cambia el dueño la disponibilidad** (R-003): Table Editor → `prendas` → buscar la prenda por
+`codigo` → columna `disponible`: `false` = "Agotado", `true` = "Disponible" → guardar. Para agotar
+una sola talla, la columna `disponible` de `tallas_prenda` (sin cambios). El cliente ve el cambio al
+recargar la tienda (FR-056).
 
 ## 3. Ejecutar la tienda en local
 
@@ -56,6 +74,8 @@ SC-009). Resultado esperado: todos los escenarios citados pasan tal como los des
 | V5 | Pago en efectivo y envío en carrito, finalizar compra y mensaje | US4-1 a US4-6, SC-006 |
 | V6 | Consulta por WhatsApp y número no configurado (vaciar `VITE_WHATSAPP_TIENDA` y reiniciar) | US5-1 a US5-4 |
 | V7 | Casos límite: sin conexión, categoría vacía, foto que no carga, prenda inexistente | Edge Cases |
+| V8 | **CR-001** disponibilidad: etiquetas en catálogo (también al buscar y filtrar) y detalle; `CHA-001` y `ZAP-002` "Agotado" con talla, cantidad y botón deshabilitados y MSJ-SIN-EXISTENCIAS; `CAM-002` solo ofrece su talla disponible; línea del carrito "No disponible" al agotar una prenda en el panel y vuelta al total al reactivarla; advertencia de consulta (Consultar de todos modos / Cancelar / Escape); lector de pantalla | US6-1 a US6-5, US6-7 a US6-10, Edge Cases "Disponibilidad cambiada durante la visita" |
+| V9 | **CR-001** bloqueo al enviar (US6-6): abrir finalizar compra con `PAN-001` en el carrito; en el panel poner `PAN-001.disponible = false`; pulsar "Enviar pedido por WhatsApp" → la pestaña en blanco se cierra, no se abre WhatsApp, aparece MSJ-PEDIDO-CON-AGOTADOS con "Ir al carrito", no aparece "¿Enviaste tu pedido?" y carrito y datos se conservan. Repetir con la red "Offline" → MSJ-SIN-CONEXIÓN. Volver `PAN-001` a `true` al terminar | US6-6, FR-057, SC-012 |
 
 ### Mediciones
 
@@ -64,6 +84,9 @@ SC-009). Resultado esperado: todos los escenarios citados pasan tal como los des
   `/` y medir hasta ver las primeras tarjetas con datos (< 3 s).
 - **SC-008**: desde el panel, cambiar el precio de una prenda y desactivar otra; recargar la tienda
   y ver ambos cambios.
+- **SC-012** (CR-001): en V9, 0 de los intentos de envío con una prenda "Agotado" abre WhatsApp.
+- **SC-013** (CR-001): todas las tarjetas y el detalle muestran "Disponible" o "Agotado"; cambiar
+  `disponible` de una prenda en el panel y recargar la página: el cambio se ve sin otros pasos.
 - **FR-043**: revisar contraste con el inspector de accesibilidad del navegador y que los botones
   midan al menos 44 × 44 px.
 - **FR-044**: recorrer catálogo → detalle → carrito → finalizar compra solo con teclado, con foco
@@ -71,9 +94,10 @@ SC-009). Resultado esperado: todos los escenarios citados pasan tal como los des
 
 ## 5. Seguridad (Principio IV, SC-011)
 
-1. Ejecutar las 4 pruebas de [contracts/base-de-datos.md](./contracts/base-de-datos.md#4-pruebas-de-contrato-manuales-con-la-llave-pública),
-   sin sesión y con sesión de cliente. Resultado: solo se leen prendas activas y toda escritura
-   falla.
+1. Ejecutar las 5 pruebas de [contracts/base-de-datos.md](./contracts/base-de-datos.md#4-pruebas-de-contrato-manuales-con-la-llave-pública),
+   sin sesión y con sesión de cliente (la 5.ª es de CR-001: cambiar `disponible` con la llave
+   pública falla). Resultado: solo se leen prendas activas, las agotadas también se leen y toda
+   escritura falla.
 2. En el panel, Database → Tables: las tres tablas muestran RLS activado.
 3. Buscar en el repositorio y en el historial que no exista la llave secreta:
    `git log -p | grep -i "service_role\|sb_secret"` no devuelve resultados.
