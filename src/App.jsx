@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router'
 import DisenoPrincipal from './components/layout/DisenoPrincipal.jsx'
+import CarritoPage from './pages/CarritoPage.jsx'
 import CatalogoPage from './pages/CatalogoPage.jsx'
 import DetallePrendaPage from './pages/DetallePrendaPage.jsx'
 import NoEncontradaPage from './pages/NoEncontradaPage.jsx'
@@ -7,7 +8,7 @@ import { useTituloPagina } from './hooks/useTituloPagina.js'
 
 // Rutas de la tienda (contracts/rutas.md).
 
-// Provisional: cada página se reemplaza por la real en su historia (T046, T067).
+// Provisional: cada página se reemplaza por la real en su historia (T067).
 function PaginaProvisional({ titulo }) {
   useTituloPagina(titulo)
   return (
@@ -24,7 +25,7 @@ export default function App() {
       <Route element={<DisenoPrincipal />}>
         <Route index element={<CatalogoPage />} />
         <Route path="prenda/:codigo" element={<DetallePrendaPage />} />
-        <Route path="carrito" element={<PaginaProvisional titulo="Carrito" />} />
+        <Route path="carrito" element={<CarritoPage />} />
         <Route path="iniciar-sesion" element={<PaginaProvisional titulo="Iniciar sesión" />} />
         <Route path="crear-cuenta" element={<PaginaProvisional titulo="Crear cuenta" />} />
         <Route path="finalizar-compra" element={<PaginaProvisional titulo="Finalizar compra" />} />
