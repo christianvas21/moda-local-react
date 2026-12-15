@@ -334,7 +334,7 @@ probar el código que lee `prendas.disponible` (T087); si no, la consulta del ca
 
 ### Interfaz: envío del pedido
 
-- [ ] T095 [US6] En `src/pages/FinalizarCompraPage.jsx`, aplicar el flujo de contracts/whatsapp.md §4: en el clic `prepararVentana()`, luego `verificarDisponibilidad` de las prendas del carrito; si todo está disponible, `marcarPendiente()` y `abrir(url)` con el mensaje armado de las prendas comprobadas; si alguna está agotada, inactiva o sin la talla, `cancelar()`, no guardar la marca, actualizar el catálogo con T089 y mostrar un `Aviso` de error con MSJ-PEDIDO-CON-AGOTADOS junto al botón con el enlace "Ir al carrito"; si falla o vence el tiempo, `cancelar()` y MSJ-SIN-CONEXIÓN; en todos los casos se conservan carrito y datos de entrega. Respetar la comprobación existente de `whatsappDisponible` (FR-057, FR-028, US6-6, SC-012; depende de T087, T089, T090)
+- [X] T095 [US6] En `src/pages/FinalizarCompraPage.jsx`, aplicar el flujo de contracts/whatsapp.md §4: en el clic `prepararVentana()`, luego `verificarDisponibilidad` de las prendas del carrito; si todo está disponible, `marcarPendiente()` y `abrir(url)` con el mensaje armado de las prendas comprobadas; si alguna está agotada, inactiva o sin la talla, `cancelar()`, no guardar la marca, actualizar el catálogo con T089 y mostrar un `Aviso` de error con MSJ-PEDIDO-CON-AGOTADOS junto al botón con el enlace "Ir al carrito"; si falla o vence el tiempo, `cancelar()` y MSJ-SIN-CONEXIÓN; en todos los casos se conservan carrito y datos de entrega. Respetar la comprobación existente de `whatsappDisponible` (FR-057, FR-028, US6-6, SC-012; depende de T087, T089, T090)
 
 ### Interfaz: consulta de una prenda agotada
 

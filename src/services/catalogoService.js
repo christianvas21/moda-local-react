@@ -117,6 +117,9 @@ export async function verificarDisponibilidad(prendaIds) {
       .from('prendas')
       .select(COLUMNAS_PRENDA)
       .in('id', ids)
+      // El cliente espera con el botón pulsado: sin reintentos automáticos, avisa enseguida y puede
+      // volver a pulsar (MSJ-SIN-CONEXIÓN); el tiempo máximo cubre una red lenta.
+      .retry(false)
       .abortSignal(control.signal)
   } catch (causa) {
     throw errorAmigable(ERROR_VERIFICACION, causa)

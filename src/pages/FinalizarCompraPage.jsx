@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from 'react'
-import { Navigate } from 'react-router'
+import { Link, Navigate } from 'react-router'
 import ResumenPedido from '../components/carrito/ResumenPedido.jsx'
 import FormaDePago from '../components/checkout/FormaDePago.jsx'
 import FormularioEntrega from '../components/checkout/FormularioEntrega.jsx'
@@ -11,14 +11,17 @@ import { useCatalogo } from '../hooks/useCatalogo.js'
 import { useDatosEntrega } from '../hooks/useDatosEntrega.js'
 import { usePedidoPendiente } from '../hooks/usePedidoPendiente.js'
 import { useTituloPagina } from '../hooks/useTituloPagina.js'
-import { abrirWhatsApp, whatsappDisponible } from '../services/whatsappService.js'
+import { verificarDisponibilidad } from '../services/catalogoService.js'
+import { prepararVentana, whatsappDisponible } from '../services/whatsappService.js'
 import { calcularResumen } from '../utils/carrito.js'
 import { construirMensajePedido } from '../utils/mensajesWhatsapp.js'
-import { MSJ_WHATSAPP_NO_DISPONIBLE } from '../utils/textosFijos.js'
+import { MSJ_PEDIDO_CON_AGOTADOS, MSJ_SIN_CONEXION, MSJ_WHATSAPP_NO_DISPONIBLE } from '../utils/textosFijos.js'
 import { sinErrores, validarDatosEntrega } from '../utils/validaciones.js'
 
 // Finalizar compra (ruta protegida "/finalizar-compra"): FR-024 a FR-029, US3-5 a US3-7 y
 // US3-18 a US3-23. El pedido no se guarda en ningún lado: existe solo como mensaje de WhatsApp (FR-023).
+// CR-001 (FR-057, research.md D-22): al pulsar "Enviar pedido por WhatsApp" se comprueba la
+// disponibilidad vigente; si alguna prenda se agotó, WhatsApp no se abre y se avisa al cliente.
 
 function Cargando() {
   return (
@@ -29,11 +32,12 @@ function Cargando() {
   )
 }
 
-function Formulario({ resumen }) {
+function Formulario({ resumen, onBloqueado }) {
   const { datos, cambiar } = useDatosEntrega()
   const { marcarPendiente } = usePedidoPendiente()
   const [errores, setErrores] = useState({})
   const [errorEnvio, setErrorEnvio] = useState(null)
+  const [comprobando, setComprobando] = useState(false)
   const formulario = useRef(null)
   const idSinWhatsapp = useId()
 
@@ -42,8 +46,9 @@ function Formulario({ resumen }) {
     if (errores[campo]) setErrores(({ [campo]: _, ...resto }) => resto)
   }
 
-  // Todo ocurre dentro del mismo clic, para que el navegador no bloquee la pestaña de WhatsApp.
-  const enviar = (evento) => {
+  // La pestaña de WhatsApp se abre dentro del mismo clic (prepararVentana) y se usa o se cierra
+  // cuando termina la comprobación de disponibilidad: el cliente pulsa una sola vez (FR-057, D-22).
+  const enviar = async (evento) => {
     evento.preventDefault()
     const nuevos = validarDatosEntrega(datos)
     setErrores(nuevos)
@@ -53,7 +58,31 @@ function Formulario({ resumen }) {
       return
     }
     // Defensa: el botón ya está desactivado sin número de WhatsApp (FR-031, US5-4).
-    if (!whatsappDisponible) return
+    if (!whatsappDisponible || comprobando) return
+
+    const ventana = prepararVentana()
+    setComprobando(true)
+    const ids = resumen.lineas.map((linea) => linea.prendaId)
+    let vigentes
+    try {
+      vigentes = await verificarDisponibilidad(ids)
+    } catch {
+      // Sin conexión o tiempo agotado: no se abre WhatsApp y todo se conserva (FR-057, FR-049).
+      ventana.cancelar()
+      setComprobando(false)
+      setErrorEnvio({ id: Date.now(), tipo: 'conexion' })
+      return
+    }
+
+    if (calcularResumen(resumen.lineas, vigentes).hayNoDisponibles) {
+      // Alguna prenda se agotó (o se desactivó, o perdió la talla): no se abre WhatsApp, no se guarda
+      // la pregunta "¿Enviaste tu pedido?" y se conservan carrito y datos de entrega (FR-057, FR-028).
+      ventana.cancelar()
+      setComprobando(false)
+      onBloqueado(ids, vigentes)
+      setErrorEnvio({ id: Date.now(), tipo: 'agotados' })
+      return
+    }
 
     // Montos tomados del mismo resumen que se muestra: coinciden con el carrito (FR-027, SC-004).
     const mensaje = construirMensajePedido(
@@ -67,7 +96,8 @@ function Formulario({ resumen }) {
       datos,
     )
     marcarPendiente()
-    abrirWhatsApp(mensaje)
+    ventana.abrir(mensaje)
+    setComprobando(false)
   }
 
   const hayErrores = !sinErrores(errores)
@@ -88,9 +118,17 @@ function Formulario({ resumen }) {
                 Revisa los datos de entrega marcados para continuar.
               </p>
             )}
-            {errorEnvio && (
+            {errorEnvio?.tipo === 'agotados' && (
               <Aviso key={errorEnvio.id} tipo="error">
-                {errorEnvio.texto}
+                <span>{MSJ_PEDIDO_CON_AGOTADOS}</span>{' '}
+                <Link to="/carrito" className="font-semibold underline underline-offset-4">
+                  Ir al carrito
+                </Link>
+              </Aviso>
+            )}
+            {errorEnvio?.tipo === 'conexion' && (
+              <Aviso key={errorEnvio.id} tipo="error">
+                {MSJ_SIN_CONEXION}
               </Aviso>
             )}
             {/* Sin número de WhatsApp configurado no se puede confirmar el pedido (FR-031, US5-4). */}
@@ -102,10 +140,11 @@ function Formulario({ resumen }) {
             <Boton
               type="submit"
               anchoCompleto
-              disabled={!whatsappDisponible}
+              // Con líneas "No disponible" (envío bloqueado) no se puede confirmar hasta quitarlas (FR-029).
+              disabled={!whatsappDisponible || comprobando || resumen.hayNoDisponibles}
               aria-describedby={whatsappDisponible ? undefined : idSinWhatsapp}
             >
-              Enviar pedido por WhatsApp
+              {comprobando ? 'Comprobando disponibilidad…' : 'Enviar pedido por WhatsApp'}
             </Boton>
           </div>
         </ResumenPedido>
@@ -118,6 +157,8 @@ export default function FinalizarCompraPage() {
   useTituloPagina('Finalizar compra')
   const { lineas } = useCarrito()
   const catalogo = useCatalogo()
+  // Tras un envío bloqueado por prendas agotadas, el cliente se queda aquí para leer el aviso (FR-057).
+  const [envioBloqueado, setEnvioBloqueado] = useState(false)
 
   // Carrito vacío: nada que finalizar (FR-029).
   if (lineas.length === 0) return <Navigate to="/carrito" replace />
@@ -136,9 +177,18 @@ export default function FinalizarCompraPage() {
     )
   } else {
     const resumen = calcularResumen(lineas, catalogo.prendas)
-    // Con líneas "No disponible" se vuelve al carrito, que explica que hay que quitarlas (FR-029, US3-23).
-    if (resumen.hayNoDisponibles) return <Navigate to="/carrito" replace />
-    contenido = <Formulario resumen={resumen} />
+    // Al entrar con líneas "No disponible" se vuelve al carrito, que explica que hay que quitarlas
+    // (FR-029, US3-23). Si se agotaron al enviar, se queda aquí con el aviso y el enlace al carrito.
+    if (resumen.hayNoDisponibles && !envioBloqueado) return <Navigate to="/carrito" replace />
+    contenido = (
+      <Formulario
+        resumen={resumen}
+        onBloqueado={(ids, vigentes) => {
+          setEnvioBloqueado(true)
+          catalogo.actualizarPrendas(ids, vigentes)
+        }}
+      />
+    )
   }
 
   return (
