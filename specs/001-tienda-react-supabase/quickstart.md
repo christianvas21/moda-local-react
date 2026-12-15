@@ -164,3 +164,20 @@ La prueba con sesión requiere una cuenta de cliente que el dueño ya haya cread
 desde las pruebas. Mientras tanto, la migración de CR-001 revoca la escritura a `authenticated` igual
 que a `anon`, y ninguna tabla tiene políticas de escritura (D-20). Para completarla se ejecuta el
 mismo script con `PRUEBA_CORREO` y `PRUEBA_CLAVE` de esa cuenta.
+
+### CR-001 · T100: validación final (2026-12-15)
+
+- `npm test`: 7 archivos y 117 pruebas OK, entre ellas `disponibilidad.test.js` y los casos nuevos
+  de `carrito.test.js`.
+- `npm run build`: OK.
+- V8 y V9 en Edge, a 360 px y a 1280 px, contra el catálogo real (CHA-001 marcada por el dueño):
+  118 comprobaciones OK. Cubren US6-1 a US6-10, FR-057 sin conexión, FR-058 (cancelar, Escape,
+  tocar fuera y regreso del foco) y FR-059 (contraste mínimo 6.8:1).
+- Para no modificar la base, las pruebas simulan los cambios del dueño interceptando las respuestas:
+  agotar una prenda mientras está en el carrito, agotarla en el momento de enviar y cambiar su precio.
+- **SC-012**: ningún intento de envío con una prenda "Agotado" abre WhatsApp (US6-5 y US6-6), tampoco
+  si se agota justo al enviar. Con todo disponible, WhatsApp se abre en la pestaña preparada con un
+  solo toque, y el mensaje lleva solo prendas disponibles.
+- **SC-013**: las 10 tarjetas y el detalle muestran "Disponible" o "Agotado". Un cambio de
+  disponibilidad se ve con solo recargar (V9).
+- Suites de regresión de las fases anteriores (catálogo, carrito y compra): sin fallas.
