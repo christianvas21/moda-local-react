@@ -5,6 +5,7 @@ import {
   construirMensajePedido,
   numeroWhatsAppValido,
 } from '../../src/utils/mensajesWhatsapp.js'
+import { AVISO_ENVIO, LINEA_PAGO } from '../../src/utils/textosFijos.js'
 
 // Ejemplo de contracts/whatsapp.md §2, copiado carácter por carácter.
 const EJEMPLO = `Hola, Moda Local. Quiero hacer este pedido:
@@ -75,6 +76,38 @@ describe('construirMensajePedido', () => {
 
   it('rechaza un total que no coincide con los subtotales', () => {
     expect(() => construirMensajePedido(lineas, 11000, entrega)).toThrow()
+  })
+})
+
+// Pago en efectivo y envío en el mensaje (FR-035, FR-040, US4-4, US4-6, SC-006).
+describe('construirMensajePedido: forma de pago y envío', () => {
+  const casos = {
+    'con referencias': entrega,
+    'sin referencias': { ...entrega, referencias: '' },
+    'con una sola línea': entrega,
+  }
+
+  for (const [nombre, datos] of Object.entries(casos)) {
+    it(`incluye LÍNEA-PAGO y AVISO-ENVÍO de textosFijos (${nombre})`, () => {
+      const lineasCaso = nombre === 'con una sola línea' ? lineas.slice(0, 1) : lineas
+      const total = lineasCaso.reduce((t, l) => t + l.subtotalCentavos, 0)
+      const renglones = construirMensajePedido(lineasCaso, total, datos).split('\n')
+      expect(renglones).toContain(LINEA_PAGO)
+      expect(renglones).toContain(AVISO_ENVIO)
+      // Cierran el mensaje, en ese orden.
+      expect(renglones.slice(-2)).toEqual([LINEA_PAGO, AVISO_ENVIO])
+    })
+  }
+
+  it('el total indica "(no incluye envío)" y no suma ningún costo de envío', () => {
+    const mensaje = construirMensajePedido(lineas, 11500, entrega)
+    expect(mensaje).toMatch(/^Total: \$115\.00 \(no incluye envío\)$/m)
+    expect(mensaje.match(/^Total: /gm)).toHaveLength(1)
+  })
+
+  it('no menciona tarjetas ni pagos en línea', () => {
+    const mensaje = construirMensajePedido(lineas, 11500, entrega).toLowerCase()
+    expect(mensaje).not.toMatch(/tarjeta|en línea|transferencia/)
   })
 })
 

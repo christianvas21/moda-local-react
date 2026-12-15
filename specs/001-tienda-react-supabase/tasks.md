@@ -155,9 +155,9 @@ Proyecto único de frontend en la raíz del repositorio: `src/`, `tests/unit/`, 
 
 **Independent Test**: quickstart.md V5 (US4-1 a US4-6, SC-006).
 
-- [ ] T068 [P] [US4] Crear `src/components/checkout/FormaDePago.jsx`: sección "Forma de pago" con "Efectivo contra entrega" como única opción, mostrada seleccionada y no modificable (sin controles de tarjeta ni de pago en línea), seguida de AVISO-PAGO-TOTAL con el total formateado (FR-032, FR-034)
-- [ ] T069 [US4] Integrar `FormaDePago` en `src/pages/FinalizarCompraPage.jsx` junto al total, conservando AVISO-ENVÍO de `ResumenPedido` (US4-2, US4-3, US4-5, US4-6; depende de T066, T068)
-- [ ] T070 [US4] Ampliar `tests/unit/mensajesWhatsapp.test.js` con aserciones de que todo mensaje de pedido contiene LÍNEA-PAGO y AVISO-ENVÍO tomados de `src/utils/textosFijos.js` y que `Total` indica "(no incluye envío)" (FR-035, FR-040, US4-4; depende de T051)
+- [X] T068 [P] [US4] Crear `src/components/checkout/FormaDePago.jsx`: sección "Forma de pago" con "Efectivo contra entrega" como única opción, mostrada seleccionada y no modificable (sin controles de tarjeta ni de pago en línea), seguida de AVISO-PAGO-TOTAL con el total formateado (FR-032, FR-034)
+- [X] T069 [US4] Integrar `FormaDePago` en `src/pages/FinalizarCompraPage.jsx` junto al total, conservando AVISO-ENVÍO de `ResumenPedido` (US4-2, US4-3, US4-5, US4-6; depende de T066, T068)
+- [X] T070 [US4] Ampliar `tests/unit/mensajesWhatsapp.test.js` con aserciones de que todo mensaje de pedido contiene LÍNEA-PAGO y AVISO-ENVÍO tomados de `src/utils/textosFijos.js` y que `Total` indica "(no incluye envío)" (FR-035, FR-040, US4-4; depende de T051)
 
 **Checkpoint**: quickstart.md V5 pasa en los tres lugares (carrito, finalizar compra, mensaje)
 

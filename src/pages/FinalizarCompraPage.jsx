@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { Navigate } from 'react-router'
 import ResumenPedido from '../components/carrito/ResumenPedido.jsx'
+import FormaDePago from '../components/checkout/FormaDePago.jsx'
 import FormularioEntrega from '../components/checkout/FormularioEntrega.jsx'
 import Aviso from '../components/ui/Aviso.jsx'
 import Boton from '../components/ui/Boton.jsx'
@@ -81,6 +82,8 @@ function Formulario({ resumen }) {
       <div className="lg:sticky lg:top-20">
         <ResumenPedido totalCentavos={resumen.totalCentavos} lineas={resumen.lineas}>
           <div className="flex flex-col gap-3">
+            {/* Forma de pago única y AVISO-PAGO-TOTAL junto al total (FR-034, US4-2, US4-5). */}
+            <FormaDePago totalCentavos={resumen.totalCentavos} />
             {hayErrores && (
               <p role="alert" className="text-sm text-error">
                 Revisa los datos de entrega marcados para continuar.
