@@ -58,10 +58,10 @@ Proyecto único de frontend en la raíz del repositorio: `src/`, `tests/unit/`, 
 - [X] T012 [P] Crear `src/utils/formatoPrecio.js` con `aCentavos(precio)` (redondeo `Math.round(precio * 100)`) y `formatearPrecio(centavos)` → `$1,250.00` con `Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })` (data-model.md `prendas.precio`; research.md D-11)
 - [X] T013 [P] Escribir `tests/unit/formatoPrecio.test.js`: `$0.00`, `$45.00`, `$1,250.00`, `$1,234,567.89` y que `aCentavos(0.1) + aCentavos(0.2) === 30`
 - [X] T014 [P] Crear `src/services/almacenamientoLocal.js` con funciones leer/guardar/borrar para las tres claves de contracts/almacenamiento-local.md, lectura tolerante (JSON inválido → valor vacío) y funcionamiento en memoria si el navegador no permite guardar
-- [ ] T015 [P] Crear `src/components/ui/Boton.jsx` (variantes principal, secundaria y enlace; mínimo 44 × 44 px con `min-h-11 min-w-11`; foco visible con `focus-visible:`; estado desactivado) (FR-043, FR-044)
-- [ ] T016 [P] Crear `src/components/ui/EstadoMensaje.jsx` (título, texto explicativo y una acción opcional; variantes vacío y error) (FR-038)
-- [ ] T017 [P] Crear `src/components/ui/Aviso.jsx` (caja de aviso informativo, de alerta y de éxito, con `role="status"` o `role="alert"` según el caso)
-- [ ] T018 [P] Crear `src/components/ui/Dialogo.jsx` sobre `<dialog>` nativo: modal, foco inicial en la primera acción, cierre con Escape solo si se indica, título asociado con `aria-labelledby` (research.md D-17)
+- [X] T015 [P] Crear `src/components/ui/Boton.jsx` (variantes principal, secundaria y enlace; mínimo 44 × 44 px con `min-h-11 min-w-11`; foco visible con `focus-visible:`; estado desactivado) (FR-043, FR-044)
+- [X] T016 [P] Crear `src/components/ui/EstadoMensaje.jsx` (título, texto explicativo y una acción opcional; variantes vacío y error) (FR-038)
+- [X] T017 [P] Crear `src/components/ui/Aviso.jsx` (caja de aviso informativo, de alerta y de éxito, con `role="status"` o `role="alert"` según el caso)
+- [X] T018 [P] Crear `src/components/ui/Dialogo.jsx` sobre `<dialog>` nativo: modal, foco inicial en la primera acción, cierre con Escape solo si se indica, título asociado con `aria-labelledby` (research.md D-17)
 - [ ] T019 Crear `src/components/layout/Encabezado.jsx` (logo con enlace a `/` y espacio reservado para carrito y sesión) y `src/components/layout/DisenoPrincipal.jsx` (encabezado + `<main>` con ancho máximo y márgenes celular primero) (depende de T015)
 - [ ] T020 Crear `src/pages/NoEncontradaPage.jsx` con `EstadoMensaje` y la acción "Volver al catálogo" (depende de T016)
 - [ ] T021 Crear `src/App.jsx` con `Routes` de React Router para todas las rutas de contracts/rutas.md (páginas aún no creadas como componentes provisionales con su título) dentro de `DisenoPrincipal`, y conectar `BrowserRouter` en `src/main.jsx` importando `src/index.css` (depende de T019, T020)
