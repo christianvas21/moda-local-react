@@ -71,6 +71,20 @@ export function useCatalogo() {
   const limpiarBusqueda = useCallback(() => cambiarParametro('q', '', true), [cambiarParametro])
   const reintentar = useCallback(() => setIntento((n) => n + 1), [])
 
+  // CR-001 (FR-056, FR-057): aplica en memoria lo que devolvió la comprobación de disponibilidad.
+  // Las prendas comprobadas se reemplazan por su versión vigente y las que no volvieron (inactivas o
+  // borradas) se quitan, así el resumen las marca "No disponible" sin recargar la página.
+  const actualizarPrendas = useCallback((idsComprobados, vigentes) => {
+    const comprobados = new Set(idsComprobados)
+    const porId = new Map(vigentes.map((prenda) => [prenda.id, prenda]))
+    setDatos((anterior) => ({
+      ...anterior,
+      prendas: anterior.prendas
+        .filter((prenda) => !comprobados.has(prenda.id) || porId.has(prenda.id))
+        .map((prenda) => porId.get(prenda.id) ?? prenda),
+    }))
+  }, [])
+
   return {
     estado: datos.estado, // 'cargando' | 'error' | 'listo'
     error: datos.error,
@@ -83,5 +97,6 @@ export function useCatalogo() {
     cambiarBusqueda,
     limpiarBusqueda,
     reintentar,
+    actualizarPrendas,
   }
 }
