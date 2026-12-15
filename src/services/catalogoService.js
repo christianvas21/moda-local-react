@@ -1,15 +1,18 @@
 // Lectura del catálogo con la librería oficial (contracts/base-de-datos.md §3).
 // Las consultas NO filtran por "activa": lo hace la política RLS. Una prenda inactiva se comporta
 // igual que una inexistente (US1-9).
+import { estaAgotada } from '../utils/disponibilidad.js'
 import { aCentavos } from '../utils/formatoPrecio.js'
 import { obtenerSupabase } from './supabaseCliente.js'
 
 const ERROR_CATALOGO = 'No pudimos cargar el catálogo. Revisa tu conexión e inténtalo de nuevo.'
 const ERROR_PRENDA = 'No pudimos cargar la prenda. Revisa tu conexión e inténtalo de nuevo.'
+const ERROR_VERIFICACION = 'No pudimos conectar. Revisa tu conexión e inténtalo de nuevo.' // MSJ-SIN-CONEXIÓN
+const TIEMPO_MAXIMO_VERIFICACION_MS = 8000 // contracts/base-de-datos.md §3 (CR-001)
 const FORMATO_CODIGO = /^[A-Z]{3}-[0-9]{3}$/ // data-model.md prendas.codigo
 
 const COLUMNAS_PRENDA =
-  'id, codigo, nombre, precio, foto_url, categoria_id, creada_en, tallas_prenda(talla, disponible, orden)'
+  'id, codigo, nombre, precio, foto_url, categoria_id, creada_en, disponible, tallas_prenda(talla, disponible, orden)'
 
 /** Convierte una fila de la base al formato que usa la tienda (precios en centavos). */
 function aPrenda(fila) {
@@ -18,7 +21,7 @@ function aPrenda(fila) {
     .map(({ talla, disponible, orden }) => ({ talla, disponible, orden }))
   const fotoUrl = typeof fila.foto_url === 'string' && fila.foto_url.trim() ? fila.foto_url.trim() : null
 
-  return {
+  const prenda = {
     id: fila.id,
     codigo: fila.codigo,
     nombre: fila.nombre,
@@ -28,9 +31,12 @@ function aPrenda(fila) {
     categoriaId: fila.categoria_id,
     creadaEn: fila.creada_en,
     tallas,
-    // Regla derivada (data-model.md §1): activa sin ninguna talla disponible
-    agotada: !tallas.some((t) => t.disponible),
+    // data-model.md prendas.disponible: false = marcada "Agotado" por el dueño (CR-001)
+    disponible: fila.disponible !== false,
   }
+  // Regla combinada de FR-051: "Agotado" si el dueño la marcó o si no tiene tallas disponibles
+  prenda.agotada = estaAgotada(prenda)
+  return prenda
 }
 
 function errorAmigable(mensaje, causa) {
@@ -89,4 +95,34 @@ export async function obtenerPrendaPorCodigo(codigo) {
   }
   if (respuesta.error) throw errorAmigable(ERROR_PRENDA, respuesta.error)
   return respuesta.data ? aPrenda(respuesta.data) : null
+}
+
+/**
+ * Comprobación de disponibilidad al pulsar "Enviar pedido por WhatsApp" (FR-057, research.md D-22).
+ * Lee solo las prendas del pedido, con la misma política de lectura que el catálogo: una prenda
+ * inactiva o borrada no vuelve y la pantalla la trata como no disponible. Si la consulta falla o
+ * tarda más de 8 s, lanza un error con MSJ-SIN-CONEXIÓN.
+ * @param {string[]} prendaIds
+ * @returns {Promise<object[]>} prendas vigentes en el formato de la tienda
+ */
+export async function verificarDisponibilidad(prendaIds) {
+  const ids = [...new Set(prendaIds)]
+  if (ids.length === 0) return []
+
+  const control = new AbortController()
+  const temporizador = setTimeout(() => control.abort(), TIEMPO_MAXIMO_VERIFICACION_MS)
+  let respuesta
+  try {
+    respuesta = await obtenerSupabase()
+      .from('prendas')
+      .select(COLUMNAS_PRENDA)
+      .in('id', ids)
+      .abortSignal(control.signal)
+  } catch (causa) {
+    throw errorAmigable(ERROR_VERIFICACION, causa)
+  } finally {
+    clearTimeout(temporizador)
+  }
+  if (respuesta.error) throw errorAmigable(ERROR_VERIFICACION, respuesta.error)
+  return respuesta.data.map(aPrenda)
 }
