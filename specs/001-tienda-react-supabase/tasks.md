@@ -62,9 +62,9 @@ Proyecto único de frontend en la raíz del repositorio: `src/`, `tests/unit/`, 
 - [X] T016 [P] Crear `src/components/ui/EstadoMensaje.jsx` (título, texto explicativo y una acción opcional; variantes vacío y error) (FR-038)
 - [X] T017 [P] Crear `src/components/ui/Aviso.jsx` (caja de aviso informativo, de alerta y de éxito, con `role="status"` o `role="alert"` según el caso)
 - [X] T018 [P] Crear `src/components/ui/Dialogo.jsx` sobre `<dialog>` nativo: modal, foco inicial en la primera acción, cierre con Escape solo si se indica, título asociado con `aria-labelledby` (research.md D-17)
-- [ ] T019 Crear `src/components/layout/Encabezado.jsx` (logo con enlace a `/` y espacio reservado para carrito y sesión) y `src/components/layout/DisenoPrincipal.jsx` (encabezado + `<main>` con ancho máximo y márgenes celular primero) (depende de T015)
-- [ ] T020 Crear `src/pages/NoEncontradaPage.jsx` con `EstadoMensaje` y la acción "Volver al catálogo" (depende de T016)
-- [ ] T021 Crear `src/App.jsx` con `Routes` de React Router para todas las rutas de contracts/rutas.md (páginas aún no creadas como componentes provisionales con su título) dentro de `DisenoPrincipal`, y conectar `BrowserRouter` en `src/main.jsx` importando `src/index.css` (depende de T019, T020)
+- [X] T019 Crear `src/components/layout/Encabezado.jsx` (logo con enlace a `/` y espacio reservado para carrito y sesión) y `src/components/layout/DisenoPrincipal.jsx` (encabezado + `<main>` con ancho máximo y márgenes celular primero) (depende de T015)
+- [X] T020 Crear `src/pages/NoEncontradaPage.jsx` con `EstadoMensaje` y la acción "Volver al catálogo" (depende de T016)
+- [X] T021 Crear `src/App.jsx` con `Routes` de React Router para todas las rutas de contracts/rutas.md (páginas aún no creadas como componentes provisionales con su título) dentro de `DisenoPrincipal`, y conectar `BrowserRouter` en `src/main.jsx` importando `src/index.css` (depende de T019, T020)
 
 **Checkpoint**: `npm run dev` muestra el esqueleto; las migraciones y el seed se ejecutan sin errores en Supabase (quickstart.md §2)
 

@@ -1,9 +1,14 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { BrowserRouter } from 'react-router'
+import App from './App.jsx'
+import './index.css'
 
-// Punto de entrada mínimo. Los estilos, el router y los proveedores se conectan en T021.
+// Punto de entrada. Los proveedores de carrito (T039) y sesión (T054) se agregan aquí.
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <h1>Moda Local</h1>
+    <BrowserRouter>
+      <App />
+    </BrowserRouter>
   </StrictMode>,
 )
