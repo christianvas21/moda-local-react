@@ -335,7 +335,8 @@ afecta al catálogo y al carrito, que son P1.
 
 **Independent Test**: en el panel del servicio de datos, marcar una prenda como "Agotado" y otra como
 "Disponible"; recargar la tienda y comprobar las etiquetas, el botón deshabilitado, el carrito y los
-dos flujos de WhatsApp.
+dos flujos de WhatsApp. Para US6-6, abrir finalizar compra, cambiar la prenda a "Agotado" en el panel
+y después pulsar "Enviar pedido por WhatsApp".
 
 **Acceptance Scenarios**:
 
@@ -391,8 +392,9 @@ dos flujos de WhatsApp.
 - **Línea "No disponible"**: si al abrir el carrito una prenda guardada ya no está activa, está
   "Agotado" (FR-055) o la talla elegida ya no está disponible, la línea se marca como
   **"No disponible"**, no cuenta en el total y
-  no se puede finalizar compra hasta quitarla. "Agotado" se usa solo en catálogo y detalle; "No
-  disponible" solo en líneas del carrito.
+  no se puede finalizar compra hasta quitarla. Como etiqueta, "Agotado" se usa solo en catálogo y
+  detalle, y "No disponible" solo en líneas del carrito; los mensajes pueden usar el verbo
+  "agotarse" (por ejemplo MSJ-PEDIDO-CON-AGOTADOS).
 - **Cambio de precio con el carrito guardado**: el carrito siempre muestra y suma el precio vigente
   del catálogo; si cambió desde que se agregó, se muestra junto a la línea
   "El precio cambió: antes $X, ahora $Y".
@@ -405,7 +407,9 @@ dos flujos de WhatsApp.
 - **Sesión vencida**: si la sesión expira mientras el cliente está en finalizar compra, al confirmar
   se le pide iniciar sesión otra vez sin perder el carrito ni los datos de entrega escritos.
 - **Pregunta pendiente**: la pregunta "¿Enviaste tu pedido?" sin responder se guarda en el
-  dispositivo y reaparece al volver a abrir la tienda.
+  dispositivo y reaparece al volver a abrir la tienda. Se refiere a un pedido que ya se abrió en
+  WhatsApp, así que no depende de la disponibilidad actual; si el cliente responde "No, volver a
+  intentar" y alguna prenda está "Agotado", se aplican FR-055 y FR-029 (CR-001).
 - **Búsqueda con acentos o mayúsculas**: "cafe", "Café" y "CAFÉ" encuentran las mismas prendas.
 - **Caracteres especiales en el mensaje**: acentos, ñ, símbolos (#, &, /) y saltos de línea escritos
   por el cliente llegan intactos al mensaje de WhatsApp.
@@ -608,7 +612,8 @@ nombre. `{...}` indica un dato que se reemplaza.
 
 - **FR-051**: Cada prenda MUST tener un estado de disponibilidad, "Disponible" o "Agotado", que el
   dueño cambia desde el mismo panel del servicio de datos donde ya edita la prenda, como un dato más
-  de la prenda (R-003). Una prenda nueva MUST quedar "Disponible" si el dueño no indica otra cosa.
+  de la prenda (R-003). Una prenda nueva MUST quedar "Disponible" si el dueño no indica otra cosa,
+  y las prendas que ya existen en el catálogo MUST quedar "Disponible" al agregarse este dato.
   El estado que ve el cliente combina los dos datos: la prenda es "Agotado" si el dueño la marcó
   "Agotado" o si ninguna de sus tallas está disponible; en otro caso es "Disponible" y solo se
   ofrecen sus tallas disponibles (FR-006). La disponibilidad por talla se conserva sin cambios.
@@ -616,23 +621,41 @@ nombre. `{...}` indica un dato que se reemplaza.
   estado de la prenda. Las prendas "Agotado" MUST seguir apareciendo en el catálogo, la búsqueda y
   el filtro.
 - **FR-053**: El detalle de la prenda MUST mostrar ETIQUETA-DISPONIBLE o ETIQUETA-AGOTADO junto al
+  precio: inmediatamente al lado o debajo de él, en el mismo bloque, y leída justo después del
   precio.
 - **FR-054**: Para una prenda "Agotado", el control "Agregar al carrito" MUST estar deshabilitado y
-  acompañado de MSJ-SIN-EXISTENCIAS; la tienda MUST NOT agregarla al carrito por ningún medio
-  (mouse, teclado, toque o entrando directo a su dirección).
+  acompañado de MSJ-SIN-EXISTENCIAS, pegado al control, visible sin desplazarse y asociado a él; los
+  selectores de talla y cantidad MUST verse pero estar deshabilitados. La tienda MUST NOT agregarla
+  al carrito por ningún medio: mouse, teclado, toque, entrando directo a su dirección o volviendo
+  atrás en el navegador. Si el detalle se cargó cuando la prenda estaba "Disponible" y el dueño la
+  marca "Agotado" antes de recargar, la prenda puede llegar al carrito, pero su línea queda
+  "No disponible" (FR-055) y el pedido se bloquea al enviarlo (FR-057).
 - **FR-055**: Una línea del carrito cuya prenda esté "Agotado" MUST tratarse como "No disponible"
-  según FR-014 (fuera del total) y MUST impedir finalizar compra según FR-029.
+  según FR-014 (fuera del total) y MUST impedir finalizar compra según FR-029. Si la prenda vuelve a
+  estar "Disponible", la línea MUST usar el precio vigente y mostrar el aviso de cambio de precio de
+  FR-014 si el precio cambió desde que se agregó.
 - **FR-056**: La disponibilidad MUST tomarse siempre del catálogo vigente: un cambio del dueño se ve
-  en catálogo, detalle y carrito con solo recargar (SC-008).
+  en catálogo, detalle y carrito con solo recargar (SC-008). "Recargar" significa volver a cargar la
+  página en el navegador o volver a abrir la tienda, sin otros pasos.
 - **FR-057**: Al pulsar "Enviar pedido por WhatsApp", la tienda MUST comprobar la disponibilidad
   vigente de las prendas del pedido. Si alguna está "Agotado", MUST NOT abrir WhatsApp, MUST mostrar
-  MSJ-PEDIDO-CON-AGOTADOS y MUST conservar el carrito y los datos de entrega.
+  MSJ-PEDIDO-CON-AGOTADOS como aviso de error junto al botón de envío, con el enlace "Ir al carrito"
+  (donde las líneas afectadas se ven "No disponible"), MUST conservar el carrito y los datos de
+  entrega y MUST NOT guardar la pregunta "¿Enviaste tu pedido?" (FR-028). Si la disponibilidad no
+  se puede comprobar (sin conexión o error del servicio de datos), MUST mostrar MSJ-SIN-CONEXIÓN,
+  MUST NOT abrir WhatsApp y MUST conservar el carrito y los datos de entrega (como FR-049). La
+  comprobación MUST NOT obligar al cliente a pulsar dos veces: si ninguna prenda está "Agotado",
+  WhatsApp se abre con ese mismo toque (FR-026); cómo se logra lo decide el plan.
 - **FR-058**: Al pulsar "Consultar por WhatsApp" en una prenda "Agotado", la tienda MUST mostrar
   ADVERTENCIA-CONSULTA-AGOTADO antes de abrir WhatsApp, con las opciones "Consultar de todos modos"
   (abre la consulta según FR-030 y PLANTILLA-CONSULTA, sin cambios) y "Cancelar" (no abre WhatsApp).
+  La advertencia es un diálogo: cerrarlo con Escape o tocando fuera equivale a "Cancelar", y al
+  cerrarse sin consultar el foco MUST volver al botón "Consultar por WhatsApp".
 - **FR-059**: La disponibilidad MUST comunicarse con texto y no solo con color, cumplir el contraste
-  de FR-043 y ser anunciada por lectores de pantalla junto a la prenda; el control deshabilitado
-  MUST mantener su mensaje visible y asociado (FR-044).
+  de FR-043 y ser anunciada por lectores de pantalla junto a la prenda: en la tarjeta y en el
+  detalle se anuncian el nombre, el precio y después ETIQUETA-DISPONIBLE o ETIQUETA-AGOTADO; el
+  control deshabilitado MUST mantener su mensaje visible y asociado, y anunciar MSJ-SIN-EXISTENCIAS
+  (FR-044).
 
 ### Restricciones de la versión (decisiones de negocio)
 
@@ -652,7 +675,8 @@ detalle técnico se documenta en el plan.
   la prenda en el catálogo que el dueño ya administra; no se crea un sistema de inventario por
   unidades ni un panel de administración. Justificación: resuelve los pedidos de productos sin
   existencias con el menor cambio posible y sin agregar herramientas que el dueño deba aprender;
-  mantiene el Principio III (servicio gestionado, sin backend propio).
+  mantiene el Principio III (servicio gestionado, sin backend propio). Los pasos para que el dueño
+  cambie el estado desde el panel se documentan en la guía de arranque del plan, no en esta spec.
 - **Cumplimiento de la constitución**: R-001 cumple el Principio II (framework de componentes
   moderno + librería de estilos) y R-002 cumple el Principio III (servicio gestionado, sin backend
   propio) y es la base del Principio IV (FR-041). Ningún requisito funcional depende de estas
@@ -713,9 +737,11 @@ detalle técnico se documenta en el plan.
 - **SC-011**: El 0 % de los intentos de un cliente (con o sin sesión) de leer prendas inactivas o de
   crear, modificar o borrar datos del catálogo tiene éxito.
 - **SC-012** (CR-001): El 0 % de los pedidos por WhatsApp generados por la tienda incluye una prenda
-  "Agotado" según el catálogo vigente al momento de enviarlo.
+  "Agotado" según el catálogo vigente al momento de enviarlo. Se verifica con las pruebas de US6-5 y
+  US6-6: ninguno de los intentos de envío con una prenda "Agotado" abre WhatsApp.
 - **SC-013** (CR-001): El 100 % de las prendas del catálogo y del detalle muestra su disponibilidad,
-  y un cambio de disponibilidad hecho por el dueño se ve en la tienda con solo recargar.
+  y un cambio de disponibilidad hecho por el dueño se ve en la tienda con solo recargar la página o
+  volver a abrirla, sin otros pasos (FR-056).
 
 ## Assumptions
 
@@ -749,5 +775,8 @@ detalle técnico se documenta en el plan.
   iniciar" el flujo de WhatsApp o "advertir antes". En la consulta se advierte antes y se permite
   continuar (FR-058), porque sirve para preguntar por reposiciones; el pedido se bloquea siempre
   (FR-054, FR-055, FR-057), que es donde ocurría el problema.
+- **Exclusión — orden de las prendas "Agotado"** (CR-001): siguen el orden de FR-001 (de la más
+  reciente a la más antigua), mezcladas con las disponibles. Justificación: el CR no pide
+  reordenarlas y la etiqueta ya las distingue.
 - **CR-001 — Sin cantidades**: "Agotado" no depende de un número de unidades; lo decide el dueño al
   cambiar el estado de la prenda (R-003).

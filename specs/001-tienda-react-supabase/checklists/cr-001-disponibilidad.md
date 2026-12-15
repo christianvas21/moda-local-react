@@ -10,62 +10,100 @@
 
 ## Completitud de los requisitos
 
-- [ ] CHK001 ¿Cubren los requisitos todos los criterios del CR original: etiqueta en catálogo y detalle, control deshabilitado con mensaje, bloqueo o advertencia en WhatsApp y disponibilidad como dato de la prenda existente? [Completeness, Spec §Change Request CR-001, §FR-051–FR-058]
-- [ ] CHK002 ¿Está definido qué estado tienen las prendas que ya existen en el catálogo cuando entra el nuevo dato, y no solo las prendas nuevas? [Gap, Spec §FR-051]
-- [ ] CHK003 ¿Especifica la spec dónde aparece MSJ-SIN-EXISTENCIAS en el detalle ("junto" al control) con suficiente precisión para revisarlo en celular y escritorio? [Completeness, Spec §FR-054, US6-4]
-- [ ] CHK004 ¿Está definido si los selectores de talla y cantidad siguen activos, ocultos o deshabilitados en el detalle de una prenda "Agotado"? [Gap, Spec §FR-054, §FR-009]
-- [ ] CHK005 ¿Está definido dónde aparece MSJ-PEDIDO-CON-AGOTADOS en finalizar compra, si señala cuáles prendas se agotaron y cómo llega el cliente a quitarlas del carrito? [Gap, Spec §FR-057, US6-6]
-- [ ] CHK006 ¿Está definido el comportamiento de la advertencia de consulta (ADVERTENCIA-CONSULTA-AGOTADO) al cerrarla con Escape o tocando fuera, y a dónde vuelve el foco tras "Cancelar"? [Gap, Spec §FR-058]
-- [ ] CHK007 ¿Está definido qué ve el cliente si la comprobación de disponibilidad de FR-057 no se puede hacer (sin conexión o error del servicio de datos)? [Gap, Exception Flow, Spec §FR-057]
-- [ ] CHK008 ¿Existe un requisito sobre el orden de las prendas "Agotado" en el catálogo (mezcladas con las disponibles o al final)? [Gap, Spec §FR-052]
-- [ ] CHK009 ¿Están documentados los pasos para que el dueño cambie la disponibilidad desde el panel del servicio de datos, o se deja explícitamente a la guía de arranque? [Gap, Dependency, Spec §R-003]
+- [x] CHK001 ¿Cubren los requisitos todos los criterios del CR original: etiqueta en catálogo y detalle, control deshabilitado con mensaje, bloqueo o advertencia en WhatsApp y disponibilidad como dato de la prenda existente? [Completeness, Spec §Change Request CR-001, §FR-051–FR-058]
+  - Cubierto: FR-052/053 (etiqueta), FR-054 (control y mensaje), FR-057/058 (WhatsApp), FR-051 + R-003 (dato de la prenda).
+- [x] CHK002 ¿Está definido qué estado tienen las prendas que ya existen en el catálogo cuando entra el nuevo dato, y no solo las prendas nuevas? [Gap, Spec §FR-051]
+  - Spec actualizada: FR-051 deja "Disponible" las prendas que ya existen.
+- [x] CHK003 ¿Especifica la spec dónde aparece MSJ-SIN-EXISTENCIAS en el detalle ("junto" al control) con suficiente precisión para revisarlo en celular y escritorio? [Completeness, Spec §FR-054, US6-4]
+  - Spec actualizada: FR-054 pone MSJ-SIN-EXISTENCIAS pegado al control, visible sin desplazarse y asociado.
+- [x] CHK004 ¿Está definido si los selectores de talla y cantidad siguen activos, ocultos o deshabilitados en el detalle de una prenda "Agotado"? [Gap, Spec §FR-054, §FR-009]
+  - Spec actualizada: FR-054 deja los selectores de talla y cantidad visibles pero deshabilitados.
+- [x] CHK005 ¿Está definido dónde aparece MSJ-PEDIDO-CON-AGOTADOS en finalizar compra, si señala cuáles prendas se agotaron y cómo llega el cliente a quitarlas del carrito? [Gap, Spec §FR-057, US6-6]
+  - Spec actualizada: FR-057 muestra el aviso de error junto al botón de envío, con el enlace "Ir al carrito".
+- [x] CHK006 ¿Está definido el comportamiento de la advertencia de consulta (ADVERTENCIA-CONSULTA-AGOTADO) al cerrarla con Escape o tocando fuera, y a dónde vuelve el foco tras "Cancelar"? [Gap, Spec §FR-058]
+  - Spec actualizada: FR-058 trata Escape y tocar fuera como "Cancelar" y devuelve el foco a "Consultar por WhatsApp".
+- [x] CHK007 ¿Está definido qué ve el cliente si la comprobación de disponibilidad de FR-057 no se puede hacer (sin conexión o error del servicio de datos)? [Gap, Exception Flow, Spec §FR-057]
+  - Spec actualizada: FR-057 muestra MSJ-SIN-CONEXIÓN, no abre WhatsApp y conserva el carrito y los datos.
+- [x] CHK008 ¿Existe un requisito sobre el orden de las prendas "Agotado" en el catálogo (mezcladas con las disponibles o al final)? [Gap, Spec §FR-052]
+  - Exclusión justificada en Assumptions: las agotadas siguen el orden de FR-001.
+- [x] CHK009 ¿Están documentados los pasos para que el dueño cambie la disponibilidad desde el panel del servicio de datos, o se deja explícitamente a la guía de arranque? [Gap, Dependency, Spec §R-003]
+  - Spec actualizada: R-003 remite los pasos del dueño a la guía de arranque del plan.
 
 ## Claridad de los requisitos
 
-- [ ] CHK010 ¿Es inequívoca la regla combinada de FR-051 para las cuatro combinaciones posibles: dueño "Disponible"/"Agotado" × alguna talla disponible / ninguna talla disponible? [Clarity, Spec §FR-051, Clarifications 2026-12-15]
-- [ ] CHK011 ¿Está claro que "Agotado" se usa en catálogo y detalle, y "No disponible" en el carrito, sin que ambas palabras se usen indistintamente en otras secciones? [Clarity, Spec §FR-055, §Edge Cases]
-- [ ] CHK012 ¿Se reemplazó "Agotada" por "Agotado" en toda la spec (casos límite, textos fijos, entidades) sin restos del término anterior? [Clarity, Spec §ETIQUETA-AGOTADO, Clarifications 2026-12-15]
-- [ ] CHK013 ¿Está precisado qué significa "por ningún medio" en FR-054 (por ejemplo, entrar directo a la dirección del detalle, volver atrás en el navegador o un carrito guardado de antes)? [Clarity, Spec §FR-054]
-- [ ] CHK014 ¿Está precisado qué significa "con solo recargar" en FR-056 y SC-013: recarga de la página actual, nueva visita o cambio de pantalla dentro de la tienda? [Ambiguity, Spec §FR-056, §SC-013]
-- [ ] CHK015 ¿Está precisado qué significa "junto al precio" en FR-053 y "junto a la prenda" en FR-059 (posición, orden de lectura)? [Ambiguity, Spec §FR-053, §FR-059]
-- [ ] CHK016 ¿Está claro si la etiqueta "Disponible" debe mostrarse siempre en cada tarjeta o si basta con marcar solo las agotadas? [Clarity, Spec §FR-052, US6-1]
+- [x] CHK010 ¿Es inequívoca la regla combinada de FR-051 para las cuatro combinaciones posibles: dueño "Disponible"/"Agotado" × alguna talla disponible / ninguna talla disponible? [Clarity, Spec §FR-051, Clarifications 2026-12-15]
+  - Cubierto: FR-051 resuelve las cuatro combinaciones (marcada Agotado → Agotado; Disponible sin tallas → Agotado; Disponible con tallas → Disponible).
+- [x] CHK011 ¿Está claro que "Agotado" se usa en catálogo y detalle, y "No disponible" en el carrito, sin que ambas palabras se usen indistintamente en otras secciones? [Clarity, Spec §FR-055, §Edge Cases]
+  - Spec actualizada: caso límite "Línea No disponible"; la regla aplica a etiquetas y los mensajes pueden usar el verbo "agotarse".
+- [x] CHK012 ¿Se reemplazó "Agotada" por "Agotado" en toda la spec (casos límite, textos fijos, entidades) sin restos del término anterior? [Clarity, Spec §ETIQUETA-AGOTADO, Clarifications 2026-12-15]
+  - Cubierto: "Agotada" solo queda como referencia histórica (aclaraciones, "antes Agotada").
+- [x] CHK013 ¿Está precisado qué significa "por ningún medio" en FR-054 (por ejemplo, entrar directo a la dirección del detalle, volver atrás en el navegador o un carrito guardado de antes)? [Clarity, Spec §FR-054]
+  - Spec actualizada: FR-054 enumera los medios y resuelve el choque con "Disponibilidad cambiada durante la visita" (FR-055 + FR-057).
+- [x] CHK014 ¿Está precisado qué significa "con solo recargar" en FR-056 y SC-013: recarga de la página actual, nueva visita o cambio de pantalla dentro de la tienda? [Ambiguity, Spec §FR-056, §SC-013]
+  - Spec actualizada: FR-056 define "recargar" (volver a cargar la página o volver a abrir la tienda).
+- [x] CHK015 ¿Está precisado qué significa "junto al precio" en FR-053 y "junto a la prenda" en FR-059 (posición, orden de lectura)? [Ambiguity, Spec §FR-053, §FR-059]
+  - Spec actualizada: FR-053 precisa la posición junto al precio y el orden de lectura; FR-059 precisa qué se anuncia.
+- [x] CHK016 ¿Está claro si la etiqueta "Disponible" debe mostrarse siempre en cada tarjeta o si basta con marcar solo las agotadas? [Clarity, Spec §FR-052, US6-1]
+  - Cubierto: FR-052 exige siempre una de las dos etiquetas, así que "Disponible" también se muestra.
 
 ## Consistencia con tallas, carrito y WhatsApp
 
-- [ ] CHK017 ¿Son consistentes FR-051 y FR-006/FR-009 sobre las tallas: una prenda "Disponible" ofrece solo sus tallas disponibles y la disponibilidad por talla no cambia de significado? [Consistency, Spec §FR-051, §FR-006, §FR-009, US6-10]
-- [ ] CHK018 ¿Se distingue en el carrito una línea "No disponible" por prenda "Agotado" de una línea "No disponible" por talla no disponible, o se define explícitamente que se tratan igual? [Consistency, Spec §FR-014, §FR-055]
-- [ ] CHK019 ¿Son consistentes US6-8 (la prenda vuelve a "Disponible" y la línea cuenta de nuevo en el total) y FR-014 (aviso de cambio de precio) cuando ambos cambios ocurren a la vez? [Consistency, Spec §FR-014, US6-8]
-- [ ] CHK020 ¿Es consistente FR-057 con FR-029: FR-029 impide entrar a finalizar compra con líneas "No disponible" y FR-057 cubre el caso de agotarse ya estando en esa pantalla, sin solaparse ni contradecirse? [Consistency, Spec §FR-029, §FR-057, US6-6]
-- [ ] CHK021 ¿Es consistente la comprobación de FR-057 "al pulsar" con FR-026, que exige abrir WhatsApp al confirmar, considerando que la apertura debe ocurrir en el mismo gesto del cliente para no ser bloqueada? [Conflict, Spec §FR-026, §FR-057]
-- [ ] CHK022 ¿Está definido que, si FR-057 bloquea el envío, no se guarda la pregunta "¿Enviaste tu pedido?" de FR-028? [Consistency, Spec §FR-028, §FR-057]
-- [ ] CHK023 ¿Es consistente FR-058 con FR-030 y FR-031: la advertencia solo aparece si WhatsApp está configurado, y la consulta sigue sin requerir sesión? [Consistency, Spec §FR-030, §FR-031, §FR-058]
-- [ ] CHK024 ¿Es consistente que PLANTILLA-CONSULTA quede sin cambios para una prenda "Agotado" con la intención del CR de evitar malentendidos sobre existencias? [Consistency, Spec §FR-058, US6-7]
-- [ ] CHK025 ¿Se actualizaron las Key Entities (Prenda, Talla disponible, Línea del carrito) de forma coherente con FR-051 y FR-055? [Consistency, Spec §Key Entities]
+- [x] CHK017 ¿Son consistentes FR-051 y FR-006/FR-009 sobre las tallas: una prenda "Disponible" ofrece solo sus tallas disponibles y la disponibilidad por talla no cambia de significado? [Consistency, Spec §FR-051, §FR-006, §FR-009, US6-10]
+  - Cubierto: FR-051 y US6-10 conservan la disponibilidad por talla (FR-006, FR-009).
+- [x] CHK018 ¿Se distingue en el carrito una línea "No disponible" por prenda "Agotado" de una línea "No disponible" por talla no disponible, o se define explícitamente que se tratan igual? [Consistency, Spec §FR-014, §FR-055]
+  - Cubierto: el caso límite "Línea No disponible" trata igual las tres causas (inactiva, Agotado, talla).
+- [x] CHK019 ¿Son consistentes US6-8 (la prenda vuelve a "Disponible" y la línea cuenta de nuevo en el total) y FR-014 (aviso de cambio de precio) cuando ambos cambios ocurren a la vez? [Consistency, Spec §FR-014, US6-8]
+  - Spec actualizada: FR-055 usa el precio vigente y el aviso de FR-014 cuando la línea vuelve a estar disponible.
+- [x] CHK020 ¿Es consistente FR-057 con FR-029: FR-029 impide entrar a finalizar compra con líneas "No disponible" y FR-057 cubre el caso de agotarse ya estando en esa pantalla, sin solaparse ni contradecirse? [Consistency, Spec §FR-029, §FR-057, US6-6]
+  - Cubierto: FR-029 bloquea la entrada a finalizar compra; FR-057 cubre la prenda que se agota ya dentro.
+- [x] CHK021 ¿Es consistente la comprobación de FR-057 "al pulsar" con FR-026, que exige abrir WhatsApp al confirmar, considerando que la apertura debe ocurrir en el mismo gesto del cliente para no ser bloqueada? [Conflict, Spec §FR-026, §FR-057]
+  - Spec actualizada: FR-057 no obliga a pulsar dos veces; WhatsApp se abre con el mismo toque y el cómo lo decide el plan.
+- [x] CHK022 ¿Está definido que, si FR-057 bloquea el envío, no se guarda la pregunta "¿Enviaste tu pedido?" de FR-028? [Consistency, Spec §FR-028, §FR-057]
+  - Spec actualizada: FR-057 no guarda la pregunta "¿Enviaste tu pedido?" si bloquea el envío.
+- [x] CHK023 ¿Es consistente FR-058 con FR-030 y FR-031: la advertencia solo aparece si WhatsApp está configurado, y la consulta sigue sin requerir sesión? [Consistency, Spec §FR-030, §FR-031, §FR-058]
+  - Cubierto: FR-031 desactiva los botones sin número; FR-030 no pide sesión.
+- [x] CHK024 ¿Es consistente que PLANTILLA-CONSULTA quede sin cambios para una prenda "Agotado" con la intención del CR de evitar malentendidos sobre existencias? [Consistency, Spec §FR-058, US6-7]
+  - Cubierto: plantilla sin cambios por decisión de la aclaración, justificada en el supuesto "CR-001 — Consulta".
+- [x] CHK025 ¿Se actualizaron las Key Entities (Prenda, Talla disponible, Línea del carrito) de forma coherente con FR-051 y FR-055? [Consistency, Spec §Key Entities]
+  - Cubierto: Key Entities ya incluye Prenda, Talla disponible y Línea del carrito con FR-051 y FR-055.
 
 ## Calidad y medibilidad de los criterios de aceptación
 
-- [ ] CHK026 ¿Tiene cada FR-051 a FR-059 al menos un escenario US6 que lo pruebe directamente? [Acceptance Criteria, Spec §FR-051–FR-059, US6-1–US6-10]
-- [ ] CHK027 ¿Se puede probar US6-6 con un procedimiento reproducible (cambiar el estado en el panel mientras el cliente está en finalizar compra) descrito en la spec o el Independent Test? [Measurability, Spec US6-6, User Story 6 Independent Test]
-- [ ] CHK028 ¿Se puede verificar SC-012 de forma objetiva: quién mide, sobre qué muestra de pedidos y cómo se determina el "catálogo vigente al momento de enviarlo"? [Measurability, Spec §SC-012]
-- [ ] CHK029 ¿Se puede verificar SC-013 de forma objetiva, incluyendo una cota de tiempo o pasos para "se ve con solo recargar"? [Measurability, Spec §SC-013]
-- [ ] CHK030 ¿Se puede verificar US6-9 con criterios concretos (qué texto exacto se anuncia y en qué orden respecto del nombre o precio)? [Measurability, Spec US6-9, §FR-059]
-- [ ] CHK031 ¿Están los textos fijos nuevos (ETIQUETA-DISPONIBLE, ETIQUETA-AGOTADO, MSJ-SIN-EXISTENCIAS, MSJ-PEDIDO-CON-AGOTADOS, ADVERTENCIA-CONSULTA-AGOTADO) escritos literalmente para que los escenarios puedan comparar texto exacto? [Acceptance Criteria, Spec §Textos fijos]
+- [x] CHK026 ¿Tiene cada FR-051 a FR-059 al menos un escenario US6 que lo pruebe directamente? [Acceptance Criteria, Spec §FR-051–FR-059, US6-1–US6-10]
+  - Cubierto: 051→US6-10, 052→US6-1/2, 053→US6-3/4, 054→US6-4, 055→US6-5, 056→US6-8, 057→US6-6, 058→US6-7, 059→US6-9.
+- [x] CHK027 ¿Se puede probar US6-6 con un procedimiento reproducible (cambiar el estado en el panel mientras el cliente está en finalizar compra) descrito en la spec o el Independent Test? [Measurability, Spec US6-6, User Story 6 Independent Test]
+  - Spec actualizada: el Independent Test de la User Story 6 describe cómo reproducir US6-6.
+- [x] CHK028 ¿Se puede verificar SC-012 de forma objetiva: quién mide, sobre qué muestra de pedidos y cómo se determina el "catálogo vigente al momento de enviarlo"? [Measurability, Spec §SC-012]
+  - Spec actualizada: SC-012 se verifica con las pruebas de US6-5 y US6-6 (0 intentos abren WhatsApp).
+- [x] CHK029 ¿Se puede verificar SC-013 de forma objetiva, incluyendo una cota de tiempo o pasos para "se ve con solo recargar"? [Measurability, Spec §SC-013]
+  - Spec actualizada: SC-013 aclara "recargar la página o volver a abrirla, sin otros pasos".
+- [x] CHK030 ¿Se puede verificar US6-9 con criterios concretos (qué texto exacto se anuncia y en qué orden respecto del nombre o precio)? [Measurability, Spec US6-9, §FR-059]
+  - Spec actualizada: FR-059 define el orden del anuncio (nombre, precio, etiqueta) y el del control deshabilitado.
+- [x] CHK031 ¿Están los textos fijos nuevos (ETIQUETA-DISPONIBLE, ETIQUETA-AGOTADO, MSJ-SIN-EXISTENCIAS, MSJ-PEDIDO-CON-AGOTADOS, ADVERTENCIA-CONSULTA-AGOTADO) escritos literalmente para que los escenarios puedan comparar texto exacto? [Acceptance Criteria, Spec §Textos fijos]
+  - Cubierto: los cinco textos están escritos literalmente en "Textos fijos".
 
 ## Cobertura de escenarios y casos límite
 
-- [ ] CHK032 ¿Cubre la spec una prenda que se agota mientras el cliente está viendo su detalle sin recargar (el botón sigue activo y la prenda llega al carrito como "No disponible")? [Coverage, Edge Case, Spec §Edge Cases "Disponibilidad cambiada durante la visita"]
-- [ ] CHK033 ¿Cubre la spec un carrito donde todas las líneas pasan a "No disponible", y qué total y acciones se muestran? [Coverage, Edge Case, Spec §FR-014, §FR-055]
-- [ ] CHK034 ¿Cubre la spec la pregunta "¿Enviaste tu pedido?" pendiente de una visita anterior cuando, al volver, alguna prenda del pedido ya está "Agotado"? [Coverage, Gap, Spec §FR-028]
+- [x] CHK032 ¿Cubre la spec una prenda que se agota mientras el cliente está viendo su detalle sin recargar (el botón sigue activo y la prenda llega al carrito como "No disponible")? [Coverage, Edge Case, Spec §Edge Cases "Disponibilidad cambiada durante la visita"]
+  - Spec actualizada junto con CHK013: FR-054 + FR-055 + FR-057 cubren el detalle abierto sin recargar.
+- [x] CHK033 ¿Cubre la spec un carrito donde todas las líneas pasan a "No disponible", y qué total y acciones se muestran? [Coverage, Edge Case, Spec §FR-014, §FR-055]
+  - Cubierto: FR-014 deja fuera del total las líneas no disponibles ($0.00) y FR-029 bloquea finalizar compra.
+- [x] CHK034 ¿Cubre la spec la pregunta "¿Enviaste tu pedido?" pendiente de una visita anterior cuando, al volver, alguna prenda del pedido ya está "Agotado"? [Coverage, Gap, Spec §FR-028]
+  - Spec actualizada: caso límite "Pregunta pendiente"; no depende de la disponibilidad y, con "No, volver a intentar", aplican FR-055 y FR-029.
 
 ## Requisitos no funcionales
 
-- [ ] CHK035 ¿Exige la spec el área táctil de 44 × 44 px y el foco visible para los botones nuevos de la advertencia ("Consultar de todos modos", "Cancelar")? [Coverage, Spec §FR-043, §FR-044, §FR-058]
-- [ ] CHK036 ¿Define la spec que las etiquetas y mensajes nuevos se lean sin cortes ni superposiciones en pantallas de 360 px de ancho? [Gap, Spec §FR-052, §FR-053]
+- [x] CHK035 ¿Exige la spec el área táctil de 44 × 44 px y el foco visible para los botones nuevos de la advertencia ("Consultar de todos modos", "Cancelar")? [Coverage, Spec §FR-043, §FR-044, §FR-058]
+  - Cubierto: FR-043 y FR-044 son transversales y se verifican en todos los escenarios.
+- [x] CHK036 ¿Define la spec que las etiquetas y mensajes nuevos se lean sin cortes ni superposiciones en pantallas de 360 px de ancho? [Gap, Spec §FR-052, §FR-053]
+  - Cubierto: FR-037 + la regla de probar cada escenario a 360 px.
 
 ## Dependencias y supuestos
 
-- [ ] CHK037 ¿Está validado el supuesto de que el dueño puede cambiar el estado desde el panel del servicio de datos sin permisos de escritura desde la tienda, manteniendo las reglas de seguridad por filas? [Assumption, Spec §R-003, §Assumptions]
-- [ ] CHK038 ¿Está explícito que quedan fuera cantidades en existencia, reservas, avisos de reposición e historial, y que ningún requisito los insinúa? [Assumption, Spec §Change Request CR-001 Alcance]
+- [x] CHK037 ¿Está validado el supuesto de que el dueño puede cambiar el estado desde el panel del servicio de datos sin permisos de escritura desde la tienda, manteniendo las reglas de seguridad por filas? [Assumption, Spec §R-003, §Assumptions]
+  - Cubierto: FR-041 permite a los clientes solo leer; solo el dueño cambia datos desde el panel.
+- [x] CHK038 ¿Está explícito que quedan fuera cantidades en existencia, reservas, avisos de reposición e historial, y que ningún requisito los insinúa? [Assumption, Spec §Change Request CR-001 Alcance]
+  - Cubierto: alcance "Excluye" del CR y supuesto "CR-001 — Sin cantidades".
 
 ## Notes
 
