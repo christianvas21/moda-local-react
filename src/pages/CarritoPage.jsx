@@ -1,6 +1,8 @@
 import { useId } from 'react'
+import { useSearchParams } from 'react-router'
 import LineaCarrito from '../components/carrito/LineaCarrito.jsx'
 import ResumenPedido from '../components/carrito/ResumenPedido.jsx'
+import Aviso from '../components/ui/Aviso.jsx'
 import Boton from '../components/ui/Boton.jsx'
 import EstadoMensaje from '../components/ui/EstadoMensaje.jsx'
 import { useCarrito } from '../hooks/useCarrito.jsx'
@@ -77,6 +79,9 @@ export default function CarritoPage() {
   useTituloPagina('Carrito')
   const { lineas, cantidadPrendas, cambiarCantidad, quitar } = useCarrito()
   const catalogo = useCatalogo()
+  const [parametros] = useSearchParams()
+  // Llega aquí tras "Sí, ya lo envié" (US3-8)
+  const pedidoEnviado = parametros.get('enviado') === '1'
 
   return (
     <div className="flex flex-col gap-6">
@@ -89,7 +94,9 @@ export default function CarritoPage() {
         )}
       </header>
 
-      {/* Espacio para la confirmación de pedido enviado (?enviado=1), se completa en T065 */}
+      {pedidoEnviado && (
+        <Aviso tipo="exito">Tu pedido fue enviado. Te escribiremos por WhatsApp para coordinar la entrega.</Aviso>
+      )}
 
       {lineas.length === 0 ? (
         <EstadoMensaje

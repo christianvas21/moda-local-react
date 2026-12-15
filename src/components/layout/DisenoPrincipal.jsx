@@ -1,9 +1,10 @@
 import { Outlet } from 'react-router'
+import DialogoPedidoPendiente from '../checkout/DialogoPedidoPendiente.jsx'
 import Encabezado from './Encabezado.jsx'
 
 // Estructura común de todas las páginas (ruta de diseño de React Router):
 // enlace para saltar al contenido, encabezado y contenido principal, celular primero.
-// El diálogo "¿Enviaste tu pedido?" se monta aquí en T064.
+// El diálogo "¿Enviaste tu pedido?" vive aquí para aparecer en cualquier ruta (FR-028).
 
 export default function DisenoPrincipal() {
   return (
@@ -18,6 +19,7 @@ export default function DisenoPrincipal() {
       <main id="contenido" tabIndex={-1} className="mx-auto w-full max-w-tienda flex-1 px-4 py-6 md:px-6 md:py-10">
         <Outlet />
       </main>
+      <DialogoPedidoPendiente />
     </div>
   )
 }
