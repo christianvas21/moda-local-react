@@ -89,7 +89,7 @@ Proyecto único de frontend en la raíz del repositorio: `src/`, `tests/unit/`, 
 - [X] T032 [US1] Crear `src/pages/CatalogoPage.jsx` combinando `useCatalogo`, `FiltroCategorias`, `Buscador` y `GrillaPrendas`; `document.title` "Catálogo — Moda Local" (depende de T025, T029, T030, T031)
 - [X] T033 [P] [US1] Crear `src/components/prenda/SelectorTalla.jsx`: solo tallas con data-model.md `tallas_prenda.disponible` verdadero, en `tallas_prenda.orden`, como grupo de opciones accesible (`role="radiogroup"`), cada opción de al menos 44 px; con cero tallas disponibles muestra "Agotada" (FR-006, Edge Cases)
 - [X] T034 [US1] Crear `src/pages/DetallePrendaPage.jsx`: foto, nombre, precio, descripción, código (data-model.md `prendas.codigo`) y `SelectorTalla`; prenda inexistente o inactiva → "Esta prenda no está disponible" con enlace al catálogo; `document.title` "{nombre} — Moda Local" (FR-006, US1-5, US1-9; depende de T026, T027, T033)
-- [ ] T035 [US1] Reemplazar en `src/App.jsx` los componentes provisionales de `/` y `/prenda/:codigo` por `CatalogoPage` y `DetallePrendaPage` (depende de T032, T034)
+- [X] T035 [US1] Reemplazar en `src/App.jsx` los componentes provisionales de `/` y `/prenda/:codigo` por `CatalogoPage` y `DetallePrendaPage` (depende de T032, T034)
 
 **Checkpoint**: quickstart.md V1 pasa en celular y escritorio → MVP de catálogo listo
 
