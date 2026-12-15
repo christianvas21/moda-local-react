@@ -1,23 +1,15 @@
 import { Route, Routes } from 'react-router'
+import RutaProtegida from './components/auth/RutaProtegida.jsx'
 import DisenoPrincipal from './components/layout/DisenoPrincipal.jsx'
 import CarritoPage from './pages/CarritoPage.jsx'
 import CatalogoPage from './pages/CatalogoPage.jsx'
+import CrearCuentaPage from './pages/CrearCuentaPage.jsx'
 import DetallePrendaPage from './pages/DetallePrendaPage.jsx'
+import FinalizarCompraPage from './pages/FinalizarCompraPage.jsx'
+import IniciarSesionPage from './pages/IniciarSesionPage.jsx'
 import NoEncontradaPage from './pages/NoEncontradaPage.jsx'
-import { useTituloPagina } from './hooks/useTituloPagina.js'
 
-// Rutas de la tienda (contracts/rutas.md).
-
-// Provisional: cada página se reemplaza por la real en su historia (T067).
-function PaginaProvisional({ titulo }) {
-  useTituloPagina(titulo)
-  return (
-    <section className="py-12 text-center">
-      <h1 className="text-3xl font-semibold">{titulo}</h1>
-      <p className="mt-2 text-tinta-suave">Esta pantalla está en construcción.</p>
-    </section>
-  )
-}
+// Rutas de la tienda (contracts/rutas.md). Solo finalizar compra exige sesión (FR-017).
 
 export default function App() {
   return (
@@ -26,9 +18,16 @@ export default function App() {
         <Route index element={<CatalogoPage />} />
         <Route path="prenda/:codigo" element={<DetallePrendaPage />} />
         <Route path="carrito" element={<CarritoPage />} />
-        <Route path="iniciar-sesion" element={<PaginaProvisional titulo="Iniciar sesión" />} />
-        <Route path="crear-cuenta" element={<PaginaProvisional titulo="Crear cuenta" />} />
-        <Route path="finalizar-compra" element={<PaginaProvisional titulo="Finalizar compra" />} />
+        <Route path="iniciar-sesion" element={<IniciarSesionPage />} />
+        <Route path="crear-cuenta" element={<CrearCuentaPage />} />
+        <Route
+          path="finalizar-compra"
+          element={
+            <RutaProtegida>
+              <FinalizarCompraPage />
+            </RutaProtegida>
+          }
+        />
         <Route path="*" element={<NoEncontradaPage />} />
       </Route>
     </Routes>
