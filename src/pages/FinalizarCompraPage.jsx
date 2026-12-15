@@ -120,8 +120,12 @@ function Formulario({ resumen, onBloqueado }) {
             )}
             {errorEnvio?.tipo === 'agotados' && (
               <Aviso key={errorEnvio.id} tipo="error">
-                <span>{MSJ_PEDIDO_CON_AGOTADOS}</span>{' '}
-                <Link to="/carrito" className="font-semibold underline underline-offset-4">
+                <p>{MSJ_PEDIDO_CON_AGOTADOS}</p>
+                {/* Enlace con área táctil de 44 px (FR-043) */}
+                <Link
+                  to="/carrito"
+                  className="-mb-2 inline-flex min-h-tactil items-center font-semibold underline underline-offset-4"
+                >
                   Ir al carrito
                 </Link>
               </Aviso>

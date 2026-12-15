@@ -124,3 +124,20 @@ debe abrir la prenda correcta).
   `CHA-001` = `false` y las otras 9 prendas activas = `true` (FR-051); `ZAP-002` sigue con 0 de 3
   tallas disponibles y `CAM-002` con 1 de 2 (casos de US6-10); `CAM-003` (inactiva) sigue sin
   leerse, así que la política de lectura de prendas activas no cambió (D-20).
+
+### CR-001 · T098: revisión de accesibilidad y textos (2026-12-15)
+
+- Búsqueda en `src/` y `supabase/`: "Agotada" ya no aparece como etiqueta. Solo quedan identificadores
+  internos (`agotada`, `estaAgotada`) y el comentario de la migración original, que no se modifica
+  porque ya se ejecutó. La descripción de `ZAP-002` que ya está guardada en la base sigue diciendo
+  "Agotada": es un dato que el dueño puede corregir en el panel; `seed.sql` ya tiene el texto nuevo.
+- Prueba en Edge a 360 px y a 1280 px: las etiquetas "Disponible" y "Agotado", MSJ-SIN-EXISTENCIAS,
+  MSJ-PEDIDO-CON-AGOTADOS y el diálogo se ven completos, sin cortes ni desbordes horizontales.
+  Contraste de las etiquetas ≥ 4.5:1.
+- El foco es visible y el área táctil mide ≥ 44 × 44 px en el botón deshabilitado, los botones del
+  diálogo y el enlace "Ir al carrito". Ese enlace medía 19 px y se corrigió (FR-043).
+- El botón deshabilitado usa `aria-disabled`: sigue siendo enfocable y anuncia MSJ-SIN-EXISTENCIAS
+  mediante `aria-describedby`. La tarjeta y el detalle exponen como texto el nombre, el precio y la
+  disponibilidad (FR-059, US6-9).
+- Suites de regresión: catálogo, carrito y compra pasan sin fallas. Se actualizaron sus expectativas
+  de "Agotada" sin selector y de `disabled` nativo al comportamiento de CR-001.
