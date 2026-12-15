@@ -38,9 +38,23 @@ entrega, visible en carrito, finalizar compra y mensaje de WhatsApp."
 - Q: ¿La tienda debe limitar las entregas a ciertas zonas o ciudades, o acepta cualquier dirección?
   → A: Acepta cualquier dirección en texto libre; la cobertura se coordina por WhatsApp.
 
+### Session 2026-12-15
+
+- Q: ¿Cómo debe combinarse el nuevo estado "Disponible"/"Agotado" de la prenda con la
+  disponibilidad por talla que ya existe? → A: Se combinan: la prenda es "Agotado" si el dueño la
+  marca así o si ninguna de sus tallas está disponible; si está "Disponible", solo se ofrecen sus
+  tallas disponibles.
+- Q: ¿Qué texto debe usar la tienda en todas partes para una prenda sin existencias: "Agotado",
+  como pide el CR-001, o "Agotada", como decía la spec? → A: "Agotado" en toda la tienda
+  (catálogo, detalle y casos límite); reemplaza a "Agotada".
+- Q: Cuando el cliente pulsa "Consultar por WhatsApp" en una prenda "Agotado", ¿la tienda debe
+  bloquear la consulta o advertirle y dejarlo continuar si confirma? → A: Advertir y permitir:
+  ADVERTENCIA-CONSULTA-AGOTADO con "Consultar de todos modos" y "Cancelar"; el pedido sigue
+  bloqueado siempre.
+
 ## Change Request CR-001
 
-**Fecha**: 2026-12-15 | **Solicitado por**: Product Owner | **Estado**: pendiente de aclaración
+**Fecha**: 2026-12-15 | **Solicitado por**: Product Owner | **Estado**: aclarado (sesión 2026-12-15)
 
 ### Descripción
 
@@ -67,22 +81,16 @@ cliente arme o envíe un pedido que la tienda no puede atender.
 
 ### Impacto en esta especificación
 
-- Historia nueva: User Story 6 (escenarios US6-1 a US6-9).
+- Historia nueva: User Story 6 (escenarios US6-1 a US6-10).
 - Textos fijos nuevos: ETIQUETA-DISPONIBLE, ETIQUETA-AGOTADO, MSJ-SIN-EXISTENCIAS,
   MSJ-PEDIDO-CON-AGOTADOS y ADVERTENCIA-CONSULTA-AGOTADO.
 - Requisitos nuevos: FR-051 a FR-059. Restricción nueva: R-003. Criterios nuevos: SC-012 y SC-013.
-- Entidades: Prenda (nuevo atributo "estado de disponibilidad") y Talla disponible (relación
-  pendiente de aclaración).
-- Casos límite: "Prenda agotada" y "Línea 'No disponible'" quedan sujetos a la aclaración de FR-051.
-- Pendiente de aclaración antes del plan (ver FR-051 y ETIQUETA-AGOTADO):
-  [NEEDS CLARIFICATION: ¿Cómo se relaciona el estado de disponibilidad de la prenda con la
-  disponibilidad por talla que ya existe (FR-006, FR-014, caso límite "Prenda agotada")? Opciones:
-  (A) el estado de la prenda manda: "Agotado" bloquea todas sus tallas y "Disponible" muestra solo
-  las tallas marcadas como disponibles; (B) el estado se calcula a partir de las tallas ("Agotado"
-  si ninguna talla está disponible), sin guardarse aparte, lo que contradice que sea un dato más de
-  la prenda; (C) el estado de la prenda reemplaza a la disponibilidad por talla, que deja de
-  existir. En (A), ¿qué ve el cliente si la prenda está "Disponible" pero ninguna de sus tallas lo
-  está?]
+- Entidades: Prenda (nuevo atributo "estado de disponibilidad") y Talla disponible (se combina con
+  el estado de la prenda, FR-051).
+- Casos límite: "Prenda agotada" y "Línea 'No disponible'" se ajustan a FR-051.
+- Relación con la disponibilidad por talla: aclarada en la sesión 2026-12-15 (FR-051).
+- Texto de la etiqueta: aclarado en la sesión 2026-12-15; "Agotado" reemplaza a "Agotada" en toda
+  la tienda (ETIQUETA-AGOTADO).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -356,6 +364,10 @@ dos flujos de WhatsApp.
    estaban "No disponible" por esa causa vuelven a contar en el total.
 9. **Given** un lector de pantalla, **When** recorre una tarjeta del catálogo o el detalle, **Then**
    anuncia la disponibilidad de la prenda junto a su nombre o precio.
+10. **Given** una prenda marcada "Disponible" por el dueño con alguna talla no disponible, **When**
+    el cliente abre su detalle, **Then** solo puede elegir las tallas disponibles; si ninguna talla
+    está disponible, la prenda se muestra con ETIQUETA-AGOTADO en el catálogo y el detalle y se
+    comporta como "Agotado" (US6-4, US6-7).
 
 ---
 
@@ -368,9 +380,10 @@ dos flujos de WhatsApp.
   vacío "No hay prendas en esta categoría por ahora" con la acción "Ver todas".
 - **Prenda sin foto o foto que no carga**: en ambos casos se muestra la misma imagen de reemplazo
   neutra con el nombre de la prenda.
-- **Prenda agotada** (sujeto a la aclaración de FR-051, CR-001): una prenda activa sin ninguna talla
-  disponible se muestra como **"Agotada"** en el catálogo y el detalle, y no se puede agregar al
-  carrito.
+- **Prenda agotada** (FR-051, CR-001): una prenda activa que el dueño marcó "Agotado" o que no tiene
+  ninguna talla disponible se muestra como **"Agotado"** (ETIQUETA-AGOTADO; antes "Agotada") en el
+  catálogo y el detalle, y no se puede
+  agregar al carrito.
 - **Disponibilidad cambiada durante la visita** (CR-001): si el dueño marca una prenda como "Agotado"
   mientras el cliente la tiene en el detalle, el carrito o finalizar compra, el cambio se aplica al
   recargar o, a más tardar, al pulsar "Enviar pedido por WhatsApp" (FR-057), que nunca abre un
@@ -378,7 +391,7 @@ dos flujos de WhatsApp.
 - **Línea "No disponible"**: si al abrir el carrito una prenda guardada ya no está activa, está
   "Agotado" (FR-055) o la talla elegida ya no está disponible, la línea se marca como
   **"No disponible"**, no cuenta en el total y
-  no se puede finalizar compra hasta quitarla. "Agotada" se usa solo en catálogo y detalle; "No
+  no se puede finalizar compra hasta quitarla. "Agotado" se usa solo en catálogo y detalle; "No
   disponible" solo en líneas del carrito.
 - **Cambio de precio con el carrito guardado**: el carrito siempre muestra y suma el precio vigente
   del catálogo; si cambió desde que se agregó, se muestra junto a la línea
@@ -414,9 +427,8 @@ nombre. `{...}` indica un dato que se reemplaza.
 - **MSJ-SIN-CONEXIÓN**: "No pudimos conectar. Revisa tu conexión e inténtalo de nuevo."
 - **MSJ-WHATSAPP-NO-DISPONIBLE**: "Por ahora no podemos recibir pedidos por WhatsApp."
 - **ETIQUETA-DISPONIBLE** (CR-001): "Disponible"
-- **ETIQUETA-AGOTADO** (CR-001): "Agotado" [NEEDS CLARIFICATION: la spec usa hoy "Agotada" en el
-  catálogo y el detalle (caso límite "Prenda agotada") y CR-001 pide "Agotado". ¿Se reemplaza
-  "Agotada" por "Agotado" en toda la tienda, o se conserva "Agotada"?]
+- **ETIQUETA-AGOTADO** (CR-001): "Agotado" (único texto para una prenda sin existencias en toda la
+  tienda; reemplaza a "Agotada")
 - **MSJ-SIN-EXISTENCIAS** (CR-001): "No hay existencias de esta prenda por ahora."
 - **MSJ-PEDIDO-CON-AGOTADOS** (CR-001): "Una o más prendas de tu pedido se agotaron. Quítalas del
   carrito para continuar."
@@ -597,8 +609,9 @@ nombre. `{...}` indica un dato que se reemplaza.
 - **FR-051**: Cada prenda MUST tener un estado de disponibilidad, "Disponible" o "Agotado", que el
   dueño cambia desde el mismo panel del servicio de datos donde ya edita la prenda, como un dato más
   de la prenda (R-003). Una prenda nueva MUST quedar "Disponible" si el dueño no indica otra cosa.
-  [NEEDS CLARIFICATION: relación entre este estado y la disponibilidad por talla existente; ver
-  Change Request CR-001, "Impacto en esta especificación".]
+  El estado que ve el cliente combina los dos datos: la prenda es "Agotado" si el dueño la marcó
+  "Agotado" o si ninguna de sus tallas está disponible; en otro caso es "Disponible" y solo se
+  ofrecen sus tallas disponibles (FR-006). La disponibilidad por talla se conserva sin cambios.
 - **FR-052**: Cada tarjeta del catálogo MUST mostrar ETIQUETA-DISPONIBLE o ETIQUETA-AGOTADO según el
   estado de la prenda. Las prendas "Agotado" MUST seguir apareciendo en el catálogo, la búsqueda y
   el filtro.
@@ -654,13 +667,14 @@ detalle técnico se documenta en el plan.
   a la que pertenece, tallas disponibles, si está activa (visible) o no, código único (lo escribe el
   dueño y se muestra en el detalle y en la consulta por WhatsApp), fecha en que se agregó (define el
   orden del catálogo) y estado de disponibilidad, "Disponible" o "Agotado" (CR-001, FR-051; por
-  omisión "Disponible"). "Activa" decide si la prenda se ve; la disponibilidad decide si se puede
+  omisión "Disponible"; el cliente la ve "Agotado" también si ninguna talla está disponible).
+  "Activa" decide si la prenda se ve; la disponibilidad decide si se puede
   pedir: una prenda inactiva no se ve aunque esté "Disponible", y una prenda "Agotado" se ve pero no
   se puede pedir. La administra el dueño; los clientes solo leen las activas (FR-041).
 - **Talla disponible**: talla que puede elegirse para una prenda. Cada prenda define sus propias
   tallas libremente (por ejemplo S, M, L, XL para ropa; números para zapatos). Pertenece a una
-  prenda. Su relación con el estado de disponibilidad de la prenda está pendiente de aclaración
-  (CR-001, FR-051).
+  prenda. Se combina con el estado de la prenda: una talla solo se puede elegir si la talla está
+  disponible y la prenda no está marcada "Agotado" (FR-051).
 - **Línea del carrito**: prenda + talla + cantidad elegidas por el cliente. Vive en el dispositivo
   del cliente; el precio y la disponibilidad (incluido el estado de la prenda, FR-055) se toman
   siempre del catálogo vigente.
@@ -731,9 +745,9 @@ detalle técnico se documenta en el plan.
 - **Exclusión — tallas por categoría**: no se validan tallas según la categoría; cada prenda define
   las suyas. Justificación: las carga solo el dueño, que conoce sus productos, y la validación no
   aporta valor al cliente en esta versión.
-- **CR-001 — Consulta de prendas "Agotado"**: el CR permite "no iniciar" el flujo de WhatsApp o
-  "advertir antes". Se eligió advertir antes en la consulta (FR-058), porque la consulta sirve para
-  preguntar por reposiciones, y bloquear siempre el pedido (FR-054, FR-055, FR-057), que es donde
-  ocurría el problema.
+- **CR-001 — Consulta de prendas "Agotado"** (aclarado en la sesión 2026-12-15): el CR permite "no
+  iniciar" el flujo de WhatsApp o "advertir antes". En la consulta se advierte antes y se permite
+  continuar (FR-058), porque sirve para preguntar por reposiciones; el pedido se bloquea siempre
+  (FR-054, FR-055, FR-057), que es donde ocurría el problema.
 - **CR-001 — Sin cantidades**: "Agotado" no depende de un número de unidades; lo decide el dueño al
   cambiar el estado de la prenda (R-003).
