@@ -1,7 +1,8 @@
 import { Link } from 'react-router'
+import IndicadorCarrito from './IndicadorCarrito.jsx'
 
-// Encabezado común: logo con enlace al catálogo y zona de acciones.
-// La zona de acciones recibirá el indicador del carrito (T042) y el acceso de sesión (T058).
+// Encabezado común: logo con enlace al catálogo y zona de acciones
+// (indicador del carrito; el acceso de sesión se agrega en T058).
 
 export default function Encabezado() {
   return (
@@ -14,7 +15,8 @@ export default function Encabezado() {
           Moda Local
         </Link>
         <nav aria-label="Acciones de la tienda" className="flex items-center gap-1 sm:gap-3">
-          {/* Indicador del carrito y acceso de sesión: se agregan en las fases de US2 y US3 */}
+          {/* El acceso de sesión (T058) se agrega antes del indicador en la fase de US3 */}
+          <IndicadorCarrito />
         </nav>
       </div>
     </header>
