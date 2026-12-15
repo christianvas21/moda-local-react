@@ -288,3 +288,96 @@ Task: "Crear src/components/ui/CampoTexto.jsx y CampoContrasena.jsx"
   `FinalizarCompraPage.jsx`, `CarritoPage.jsx`, `mensajesWhatsapp.js` y su prueba) van en serie.
 - Una funcionalidad no está terminada hasta que sus escenarios pasan en celular y escritorio
   (Principio VII).
+
+---
+
+## Phase 9: Change Request CR-001 — User Story 6 - Ver la disponibilidad de una prenda antes de pedirla (Priority: P1)
+
+**Input**: spec.md §Change Request CR-001 (FR-051 a FR-059, R-003, SC-012, SC-013, US6-1 a US6-10),
+plan.md §Change Request CR-001, research.md D-19 a D-24, data-model.md §1, contracts/base-de-datos.md,
+contracts/whatsapp.md §4 y §5, quickstart.md §2.1, V8 y V9.
+
+**Goal**: cada prenda muestra "Disponible" o "Agotado" en catálogo y detalle; una prenda "Agotado" no
+se puede agregar al carrito ni llegar a un pedido por WhatsApp, y su consulta pide confirmación.
+
+**Independent Test**: quickstart.md V8 y V9 en celular (360 px) y escritorio, con `CHA-001` marcada
+como agotada en el panel (US6-1 a US6-10, SC-012, SC-013).
+
+**Orden obligatorio**: la migración debe estar ejecutada en Supabase (T082) antes de publicar o
+probar el código que lee `prendas.disponible` (T087); si no, la consulta del catálogo falla.
+
+### Base de datos y datos iniciales
+
+- [ ] T081 [US6] Crear `supabase/migrations/20261215000100_disponibilidad_prendas.sql` con el SQL de contracts/base-de-datos.md §2 "CR-001": columna data-model.md `prendas.disponible`, `comment on column`, comentario de `tallas_prenda` con "Agotado" y revocación repetida de escritura para `anon` y `authenticated`; sin políticas nuevas y sin editar las migraciones de 2026-12-14 (FR-051, R-003; D-19, D-20)
+- [ ] T082 [US6] **Tarea manual en el panel de Supabase** según quickstart.md §2.1: ejecutar en el SQL Editor solo `supabase/migrations/20261215000100_disponibilidad_prendas.sql`; comprobar en Table Editor que `prendas.disponible` existe y que todas las filas quedaron en `true`; marcar la fila `CHA-001` con `disponible = false` y guardar; comprobar que `prendas` sigue con RLS activado y sin políticas nuevas. Anotar el resultado en el apartado "Resultados" de `specs/001-tienda-react-supabase/quickstart.md` (FR-051, R-003, US6 Independent Test; depende de T081)
+- [ ] T083 [P] [US6] Actualizar `supabase/seed.sql`: agregar data-model.md `prendas.disponible` a la lista de columnas y valores de `insert into public.prendas` (`false` solo para `CHA-001`, `true` para el resto), cambiar "Agotada" por "Agotado" en el encabezado y documentar `CHA-001` como caso "agotada por el dueño"; mantener `on conflict do nothing` (FR-051, FR-045; D-24; depende de T081)
+
+### Lógica pura y textos
+
+- [ ] T084 [P] [US6] Crear `src/utils/disponibilidad.js` con `estaAgotada(prenda)`, `tallasElegibles(prenda)` y `lineaDisponible(linea, prenda)` según las reglas derivadas de data-model.md §1 (data-model.md `prendas.disponible`, `tallas_prenda.disponible`): `prenda` es el objeto de la tienda con `disponible` y `tallas`; `null` cuenta como no disponible (FR-051, FR-055; D-21)
+- [ ] T085 [P] [US6] Escribir `tests/unit/disponibilidad.test.js`: las cuatro combinaciones de la tabla de data-model.md §1, prenda `null` (inactiva), talla inexistente, talla con `disponible = false` en una prenda "Disponible" y `tallasElegibles` vacío para una prenda agotada (FR-051, FR-055, US6-10)
+- [ ] T086 [P] [US6] Agregar a `src/utils/textosFijos.js` ETIQUETA-DISPONIBLE, ETIQUETA-AGOTADO, MSJ-SIN-EXISTENCIAS, MSJ-PEDIDO-CON-AGOTADOS y ADVERTENCIA-CONSULTA-AGOTADO, copiados literalmente de spec.md "Textos fijos" (FR-052, FR-053, FR-054, FR-057, FR-058; Principio V)
+
+### Servicios, hooks y carrito
+
+- [ ] T087 [US6] En `src/services/catalogoService.js`: agregar `disponible` a `COLUMNAS_PRENDA` (data-model.md `prendas.disponible`), exponer `disponible` en `aPrenda` y calcular `agotada` con `estaAgotada`; agregar `verificarDisponibilidad(prendaIds)` según contracts/base-de-datos.md §3 (`.in('id', prendaIds)`, tiempo máximo 8 s, error amigable en español si falla o vence) (FR-051, FR-056, FR-057; depende de T082, T084)
+- [ ] T088 [US6] En `src/utils/carrito.js`, `calcularResumen` usa `lineaDisponible` para decidir "No disponible"; ampliar `tests/unit/carrito.test.js`: línea de prenda agotada fuera del total y con `hayNoDisponibles = true`, y la misma línea vuelve al total con `precioCambio` cuando la prenda vuelve a estar disponible con otro precio (FR-055, US6-5, US6-8; depende de T084)
+- [ ] T089 [US6] En `src/hooks/useCatalogo.js`, exponer una función que reemplace en memoria las prendas devueltas por `verificarDisponibilidad` y quite las que no volvieron (inactivas), para que el carrito y finalizar compra las marquen "No disponible" sin recargar (FR-056, FR-057; depende de T087)
+- [ ] T090 [P] [US6] En `src/services/whatsappService.js`, agregar `prepararVentana()` según contracts/whatsapp.md §4: abre `window.open('', '_blank')` en el mismo clic con el texto "Preparando tu pedido…" y devuelve `{ abrir(url), cancelar() }`; `abrir` pone `opener = null` y navega con `location.replace`; `cancelar` cierra la pestaña; si el navegador no devolvió ventana, `abrir` recurre a `abrirWhatsApp`. `abrirWhatsApp` no cambia (FR-057; D-22, D-13)
+
+### Interfaz: catálogo y detalle
+
+- [ ] T091 [P] [US6] Crear `src/components/prenda/EtiquetaDisponibilidad.jsx`: muestra ETIQUETA-DISPONIBLE o ETIQUETA-AGOTADO como texto con tokens de `@theme` y contraste AA, sin depender solo del color (FR-052, FR-053, FR-059; D-23; depende de T086)
+- [ ] T092 [US6] En `src/components/catalogo/TarjetaPrenda.jsx`, reemplazar la píldora "Agotada" por `EtiquetaDisponibilidad`, siempre visible (también "Disponible") y dentro del enlace después del precio, para que se lea nombre, precio y disponibilidad; las prendas agotadas siguen en catálogo, búsqueda y filtro y en el orden de FR-001 (FR-052, FR-059, US6-1, US6-2, US6-9; depende de T087, T091)
+- [ ] T093 [P] [US6] En `src/components/prenda/SelectorTalla.jsx`, para una prenda agotada mostrar todas sus tallas deshabilitadas en lugar de la píldora "Agotada" y, si no, ofrecer solo `tallasElegibles`; en `src/components/prenda/SelectorCantidad.jsx`, agregar la propiedad `deshabilitado` (FR-054, FR-051, US6-10; depende de T084)
+- [ ] T094 [US6] En `src/pages/DetallePrendaPage.jsx`: `EtiquetaDisponibilidad` junto al precio, en el mismo bloque; para una prenda agotada, talla y cantidad deshabilitadas, "Agregar al carrito" con `aria-disabled="true"` (sigue enfocable) y `aria-describedby` hacia MSJ-SIN-EXISTENCIAS, mostrado pegado al botón; el manejador rechaza agregar aunque se active con teclado o se entre directo a la dirección (FR-053, FR-054, FR-059, US6-3, US6-4; depende de T087, T091, T093)
+
+### Interfaz: envío del pedido
+
+- [ ] T095 [US6] En `src/pages/FinalizarCompraPage.jsx`, aplicar el flujo de contracts/whatsapp.md §4: en el clic `prepararVentana()`, luego `verificarDisponibilidad` de las prendas del carrito; si todo está disponible, `marcarPendiente()` y `abrir(url)` con el mensaje armado de las prendas comprobadas; si alguna está agotada, inactiva o sin la talla, `cancelar()`, no guardar la marca, actualizar el catálogo con T089 y mostrar un `Aviso` de error con MSJ-PEDIDO-CON-AGOTADOS junto al botón con el enlace "Ir al carrito"; si falla o vence el tiempo, `cancelar()` y MSJ-SIN-CONEXIÓN; en todos los casos se conservan carrito y datos de entrega. Respetar la comprobación existente de `whatsappDisponible` (FR-057, FR-028, US6-6, SC-012; depende de T087, T089, T090)
+
+### Interfaz: consulta de una prenda agotada
+
+- [ ] T096 [P] [US6] Crear `src/components/prenda/DialogoConsultaAgotado.jsx` sobre `src/components/ui/Dialogo.jsx` con `permitirEscape`: ADVERTENCIA-CONSULTA-AGOTADO y los botones "Consultar de todos modos" y "Cancelar" de al menos 44 × 44 px; Escape o tocar fuera equivalen a "Cancelar" (FR-058, US6-7; depende de T086)
+- [ ] T097 [US6] En `src/components/prenda/BotonConsultaWhatsApp.jsx` y su uso en `src/pages/DetallePrendaPage.jsx`, si la prenda está agotada abrir `DialogoConsultaAgotado` antes de WhatsApp: "Consultar de todos modos" llama a `abrirWhatsApp` dentro de ese clic con `construirMensajeConsulta` sin cambios; al cancelar, el foco vuelve al botón; con `whatsappDisponible` falso el botón sigue desactivado y el diálogo no aparece (FR-058, FR-030, FR-031, US6-7; depende de T072, T073, T094, T096)
+
+### Revisión y validación
+
+- [ ] T098 [US6] Revisión de `src/` y `supabase/`: no queda "Agotada" como etiqueta (aclaración 2026-12-15); etiqueta y mensajes nuevos sin cortes en 360 px; contraste AA; foco visible y 44 × 44 px en el botón deshabilitado y en los botones del diálogo; con lector de pantalla, la tarjeta y el detalle anuncian nombre, precio y disponibilidad, y el botón deshabilitado anuncia MSJ-SIN-EXISTENCIAS (FR-059, FR-043, FR-044, FR-037, US6-9; depende de T092, T094, T097)
+- [ ] T099 [US6] Verificación de seguridad de CR-001 según quickstart.md §5: las 5 pruebas de contracts/base-de-datos.md §4 con la llave pública, sin sesión y con sesión de cliente (la 5.ª: cambiar `disponible` no afecta filas y las prendas agotadas se siguen leyendo); anotar en el apartado "Resultados" de `specs/001-tienda-react-supabase/quickstart.md` (FR-041, SC-011, Principio IV; D-20; depende de T082)
+- [ ] T100 [US6] Ejecutar `npm test` y `npm run build` sin errores y validar quickstart.md V8 y V9 en celular (360 px) y escritorio, con las mediciones SC-012 y SC-013; registrar resultados en el apartado "Resultados" de `specs/001-tienda-react-supabase/quickstart.md` (US6-1 a US6-10, SC-012, SC-013, Principio VII; depende de T081 a T099)
+
+**Checkpoint**: quickstart.md V8 y V9 pasan; `CHA-001` y `ZAP-002` se ven "Agotado" y no llegan a
+ningún pedido; la consulta de una prenda agotada pide confirmación.
+
+### Dependencias de la fase CR-001
+
+- Depende de las Fases 1 a 5 (ya completadas): catálogo, carrito, finalizar compra y `whatsappService`.
+- T097 (consulta de una prenda agotada, FR-058) depende de T072 y T073 de la Fase 7; el resto de la
+  fase se puede hacer antes que las Fases 6 a 8.
+- T079 (catálogo real en el seed) debe conservar la columna `prendas.disponible` agregada en T083.
+- T080 (validación final) se complementa con T100; ambas registran en el mismo apartado
+  "Resultados".
+
+```text
+T081 → T082 (manual) → T087 → T089 → T095
+T081 → T083
+T084 → T085, T087, T088, T093
+T086 → T091 → T092, T094 ; T086 → T096 → T097 (+ T072, T073)
+T090 → T095
+T092, T094, T097 → T098 ; T082 → T099 ; todo → T100
+```
+
+### Parallel Example: Change Request CR-001
+
+```bash
+# Después de T081:
+Task: "Actualizar supabase/seed.sql con prendas.disponible (T083)"
+Task: "Crear src/utils/disponibilidad.js (T084)"
+Task: "Escribir tests/unit/disponibilidad.test.js (T085)"
+Task: "Agregar los textos de CR-001 a src/utils/textosFijos.js (T086)"
+Task: "Agregar prepararVentana() a src/services/whatsappService.js (T090)"
+# Después de T086:
+Task: "Crear src/components/prenda/EtiquetaDisponibilidad.jsx (T091)"
+Task: "Crear src/components/prenda/DialogoConsultaAgotado.jsx (T096)"
+```
