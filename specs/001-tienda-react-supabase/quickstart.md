@@ -80,8 +80,9 @@ SC-009). Resultado esperado: todos los escenarios citados pasan tal como los des
 ### Mediciones
 
 - **SC-001 / SC-002**: cronometrar a 3 personas que no conozcan la tienda, en un celular.
-- **SC-003**: herramientas del navegador → vista de celular, red "4G", caché desactivada; recargar
-  `/` y medir hasta ver las primeras tarjetas con datos (< 3 s).
+- **SC-003**: herramientas del navegador → vista de celular, red "Fast 4G" (decisión del 2026-12-15:
+  "4G" se refiere a ese perfil del navegador), caché desactivada; recargar `/` y medir hasta ver las
+  primeras tarjetas con datos (< 3 s).
 - **SC-008**: desde el panel, cambiar el precio de una prenda y desactivar otra; recargar la tienda
   y ver ambos cambios.
 - **SC-012** (CR-001): en V9, 0 de los intentos de envío con una prenda "Agotado" abre WhatsApp.
@@ -290,7 +291,20 @@ real: 146 comprobaciones OK tras dos correcciones.
 - **SC-003**, en vista de celular, sin caché y con gzip como en un hosting real (5 cargas cada uno):
   - con el perfil "Fast 4G": mediana 1.04 s (peor 1.14 s);
   - con el perfil "Slow 4G": mediana 2.95 s (peor 3.01 s), justo en el límite.
-  Sin gzip, "Slow 4G" tarda 5.4 s. La spec dice red "4G" y el navegador tiene los dos perfiles: falta
-  decidir con cuál se mide.
-- Pendiente (manual): SC-001 y SC-002 con 3 personas, SC-008 con un cambio real en el panel y la
-  apertura de WhatsApp en un celular real.
+  Sin gzip, "Slow 4G" tarda 5.4 s.
+  **Decisión (2026-12-15)**: SC-003 se mide con "Fast 4G" (ver §4 "Mediciones"). Con ese perfil
+  **SC-003 pasa**: 1.04 s, por debajo de 3 s. "Slow 4G" queda solo como referencia.
+
+**Pendiente de T080 (por eso sigue sin marcar en tasks.md):**
+
+- **SC-001**: cronometrar a 3 personas que no conozcan la tienda, en un celular. Cada una debe
+  encontrar una prenda concreta y abrir su detalle en menos de 30 s; las 3 deben lograrlo.
+- **SC-002**: las mismas 3 personas, con cuenta y el carrito armado, deben llegar al mensaje de
+  WhatsApp listo para enviar en menos de 2 min.
+- **SC-008**: el dueño cambia en el panel el precio de una prenda y desactiva otra; al recargar la
+  tienda se ven los dos cambios. Después se revierten.
+- **WhatsApp en un celular real** (§1): un pedido y una consulta abren la aplicación de WhatsApp con
+  el mensaje ya escrito. Las pruebas automáticas comprueban el enlace y el mensaje, pero no la
+  aplicación.
+
+Cuando se completen, se anotan aquí y T080 se marca como completada.
