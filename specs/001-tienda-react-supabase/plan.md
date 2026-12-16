@@ -44,7 +44,8 @@ instantáneos al escribir (D-12).
 el frontend; textos en español y precios `$1,250.00`; contraste WCAG AA y áreas táctiles de 44 px.
 
 **Scale/Scope**: hasta ~200 prendas en 5 categorías, sin paginación; 7 pantallas (catálogo,
-detalle, carrito, iniciar sesión, crear cuenta, finalizar compra, no encontrada) más un diálogo.
+detalle, carrito, iniciar sesión, crear cuenta, finalizar compra, no encontrada) más dos diálogos
+("¿Enviaste tu pedido?" y la advertencia de consulta de una prenda agotada, CR-001).
 
 ## Constitution Check
 
@@ -112,6 +113,7 @@ src/
 ├── components/                    # Piezas visuales reutilizables; reciben datos por props
 │   ├── layout/                    # Estructura común
 │   │   ├── Encabezado.jsx         #   logo, IndicadorCarrito, acceso de sesión (FR-016, FR-046)
+│   │   ├── AccesoSesion.jsx       #   "Iniciar sesión" o correo + "Cerrar sesión" (FR-046, T058)
 │   │   ├── IndicadorCarrito.jsx
 │   │   └── DisenoPrincipal.jsx    #   encabezado + contenido + diálogo de pedido pendiente
 │   ├── ui/                        # Componentes genéricos sin conocimiento del negocio
@@ -131,12 +133,15 @@ src/
 │   │   ├── ImagenPrenda.jsx       #   alt = nombre; reemplazo si falta o falla (FR-044)
 │   │   ├── SelectorTalla.jsx
 │   │   ├── SelectorCantidad.jsx   #   1 a 10
-│   │   └── BotonConsultaWhatsApp.jsx
+│   │   ├── BotonConsultaWhatsApp.jsx
+│   │   ├── EtiquetaDisponibilidad.jsx   # "Disponible" / "Agotado" (CR-001, FR-052, FR-053, T091)
+│   │   └── DialogoConsultaAgotado.jsx   # advertencia antes de consultar (CR-001, FR-058, T096)
 │   ├── carrito/
 │   │   ├── LineaCarrito.jsx       #   incluye "No disponible" y "El precio cambió"
 │   │   └── ResumenPedido.jsx      #   subtotales, total, avisos de pago y envío
 │   ├── checkout/
 │   │   ├── FormularioEntrega.jsx  #   validaciones de FR-024
+│   │   ├── FormaDePago.jsx        #   "Efectivo contra entrega" + AVISO-PAGO-TOTAL (FR-034, T068)
 │   │   └── DialogoPedidoPendiente.jsx   # "¿Enviaste tu pedido?" (FR-028)
 │   └── auth/
 │       └── RutaProtegida.jsx      #   redirige a /iniciar-sesion?volver=... (FR-018)
@@ -161,12 +166,14 @@ src/
 │   ├── useSesion.jsx              #   SesionProvider + useSesion (onAuthStateChange)
 │   ├── useCarrito.jsx             #   CarritoProvider + useCarrito (persistencia en localStorage)
 │   ├── usePedidoPendiente.js      #   marca pendiente + visibilitychange (D-14)
-│   └── useDatosEntrega.js         #   sessionStorage de los datos de entrega
+│   ├── useDatosEntrega.js         #   sessionStorage de los datos de entrega
+│   └── useTituloPagina.js         #   document.title "{título} — Moda Local" de cada página
 └── utils/                         # Funciones puras, sin React ni red: se prueban con Vitest
     ├── textosFijos.js             #   textos de la sección "Textos fijos" de la spec
     ├── formatoPrecio.js           #   aCentavos(), formatearPrecio() (D-11)
     ├── normalizarTexto.js         #   minúsculas sin acentos (D-12)
     ├── carrito.js                 #   agregar, cambiar, quitar, totales, topes 10/20
+    ├── disponibilidad.js          #   regla combinada "Agotado" (CR-001, FR-051, D-21)
     ├── mensajesWhatsapp.js        #   construirMensajePedido / Consulta, construirEnlace (contracts/whatsapp.md)
     ├── validaciones.js            #   correo, contraseña ≥ 8, teléfono 7–15 dígitos
     └── rutasSeguras.js            #   valida el parámetro "volver" (contracts/rutas.md)
@@ -175,6 +182,7 @@ tests/
     ├── formatoPrecio.test.js
     ├── normalizarTexto.test.js
     ├── carrito.test.js
+    ├── disponibilidad.test.js     #   CR-001
     ├── mensajesWhatsapp.test.js
     ├── validaciones.test.js
     └── rutasSeguras.test.js
@@ -336,5 +344,6 @@ Revisión previa y posterior al diseño de CR-001: **PASA**, sin violaciones.
   señalado en quickstart §2.
 - **Precio durante la comprobación**: la comprobación solo evalúa disponibilidad (FR-057); los
   precios siguen la regla de FR-014 con el catálogo cargado en la pantalla.
-- **Tareas**: falta ejecutar `/speckit-tasks` para agregar las tareas de CR-001 (User Story 6) a
-  `tasks.md`; las tareas de las Fases 6 a 8 siguen pendientes y T072 y T073 se amplían con FR-058.
+- **Tareas**: las tareas de CR-001 (User Story 6) están en la Fase 9 de `tasks.md` (T081 a T100),
+  todas completadas. FR-058 se implementó en T096 y T097, sin modificar T072 ni T073. La Fase 8
+  (T075 a T080) sigue pendiente, y T078 remite a T099 para las 5 pruebas de seguridad.
