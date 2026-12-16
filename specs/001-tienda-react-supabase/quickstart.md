@@ -73,7 +73,7 @@ SC-009). Resultado esperado: todos los escenarios citados pasan tal como los des
 | V4 | Finalizar compra y pedido por WhatsApp: validaciones, mensaje = PLANTILLA-PEDIDO, pregunta pendiente, caracteres especiales, datos no recordados | US3-5 a US3-8, US3-18 a US3-23 |
 | V5 | Pago en efectivo y envío en carrito, finalizar compra y mensaje | US4-1 a US4-6, SC-006 |
 | V6 | Consulta por WhatsApp y número no configurado (vaciar `VITE_WHATSAPP_TIENDA` y reiniciar) | US5-1 a US5-4 |
-| V7 | Casos límite: sin conexión, categoría vacía, foto que no carga, prenda inexistente | Edge Cases |
+| V7 | Casos límite: sin conexión, categoría vacía, foto que no carga, prenda inexistente y sesión vencida en finalizar compra (al confirmar se pide iniciar sesión otra vez, no se abre WhatsApp y se conservan carrito y datos de entrega) | Edge Cases, FR-050, SC-007 |
 | V8 | **CR-001** disponibilidad: etiquetas en catálogo (también al buscar y filtrar) y detalle; `CHA-001` y `ZAP-002` "Agotado" con talla, cantidad y botón deshabilitados y MSJ-SIN-EXISTENCIAS; `CAM-002` solo ofrece su talla disponible; línea del carrito "No disponible" al agotar una prenda en el panel y vuelta al total al reactivarla; advertencia de consulta (Consultar de todos modos / Cancelar / Escape); lector de pantalla | US6-1 a US6-5, US6-7 a US6-10, Edge Cases "Disponibilidad cambiada durante la visita" |
 | V9 | **CR-001** bloqueo al enviar (US6-6): abrir finalizar compra con `PAN-001` en el carrito; en el panel poner `PAN-001.disponible = false`; pulsar "Enviar pedido por WhatsApp" → la pestaña en blanco se cierra, no se abre WhatsApp, aparece MSJ-PEDIDO-CON-AGOTADOS con "Ir al carrito", no aparece "¿Enviaste tu pedido?" y carrito y datos se conservan. Repetir con la red "Offline" → MSJ-SIN-CONEXIÓN. Volver `PAN-001` a `true` al terminar | US6-6, FR-057, SC-012 |
 
@@ -251,3 +251,46 @@ real: 146 comprobaciones OK tras dos correcciones.
   8 caracteres (§2 paso 2) y límites de intentos activos (§2 paso 3). La llave pública no puede leer
   estos ajustes, y probar la contraseña mínima creando una cuenta podría dejar una cuenta real en la
   base.
+
+### Fase 8 · T080: validación final, parte automática (2026-12-15)
+
+- `npm test`: 7 archivos y 117 pruebas OK. `npm run build`: OK. El JS pesa 524 KB, 150 KB con gzip;
+  Vite avisa que pasa de 500 KB sin comprimir.
+- **V1 a V7** en Edge, a 360 px y a 1280 px, contra el build de producción y el catálogo real:
+  - suites de regresión V1 (64), V2 (90), V3 y V4 (126), y V5 y V6 (64, también con un build sin
+    número de WhatsApp): 344 comprobaciones OK;
+  - V8 y V9 repetidas después de la corrección: 118 OK;
+  - T075 repetida: 146 OK.
+  La suite de V5 y V6 se ajustó a CR-001: ahora espera la comprobación de disponibilidad, que es
+  asíncrona, y no cuenta la pestaña en blanco preparada.
+- **V7 y sesión vencida (E1)**: 28 comprobaciones OK.
+  - Categoría vacía: "No hay prendas en esta categoría por ahora" con "Ver todas". Se simula
+    quitando los vestidos de la respuesta, sin tocar la base.
+  - Prenda sin foto: imagen de reemplazo con el nombre como `alt`.
+  - Sin conexión, foto rota y prenda inexistente: ya cubiertos por la suite de V1.
+  - Sesión vencida en finalizar compra: se adelantó el reloj del navegador 2 horas y el servicio
+    rechazó la renovación del token.
+- **Defectos encontrados y corregidos (sesión vencida)**:
+  1. La sesión vencida borraba los datos de entrega, contra el caso límite y FR-050. La librería
+     avisa con el mismo evento cuando el cliente cierra sesión y cuando la sesión vence. Ahora solo
+     "Cerrar sesión" los borra, y lo avisa a las demás pestañas para seguir cumpliendo FR-021
+     (`useSesion.jsx`).
+  2. Con la sesión vencida, "Enviar pedido por WhatsApp" terminaba la comprobación de disponibilidad
+     con la llave pública, abría WhatsApp y guardaba "¿Enviaste tu pedido?" sin sesión, contra FR-018
+     y SC-007. Ahora el mismo toque comprueba primero que la sesión siga vigente: si venció, pide
+     iniciar sesión otra vez; sin conexión, muestra MSJ-SIN-CONEXIÓN. Además, el envío no continúa
+     si la pantalla ya se cerró (`authService.js`, `useSesion.jsx`, `FinalizarCompraPage.jsx`).
+  Tras la corrección, al confirmar con la sesión vencida:
+  - se pide iniciar sesión con `volver=/finalizar-compra`;
+  - no se abre WhatsApp y no se guarda la pregunta pendiente;
+  - el carrito y los datos de entrega se conservan;
+  - al iniciar sesión se vuelve a finalizar compra con los datos escritos.
+  "Cerrar sesión" sigue borrando los datos de entrega, también en otra pestaña, y conserva el
+  carrito.
+- **SC-003**, en vista de celular, sin caché y con gzip como en un hosting real (5 cargas cada uno):
+  - con el perfil "Fast 4G": mediana 1.04 s (peor 1.14 s);
+  - con el perfil "Slow 4G": mediana 2.95 s (peor 3.01 s), justo en el límite.
+  Sin gzip, "Slow 4G" tarda 5.4 s. La spec dice red "4G" y el navegador tiene los dos perfiles: falta
+  decidir con cuál se mide.
+- Pendiente (manual): SC-001 y SC-002 con 3 personas, SC-008 con un cambio real en el panel y la
+  apertura de WhatsApp en un celular real.

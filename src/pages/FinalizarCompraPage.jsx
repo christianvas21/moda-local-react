@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Link, Navigate } from 'react-router'
 import ResumenPedido from '../components/carrito/ResumenPedido.jsx'
 import FormaDePago from '../components/checkout/FormaDePago.jsx'
@@ -10,6 +10,7 @@ import { useCarrito } from '../hooks/useCarrito.jsx'
 import { useCatalogo } from '../hooks/useCatalogo.js'
 import { useDatosEntrega } from '../hooks/useDatosEntrega.js'
 import { usePedidoPendiente } from '../hooks/usePedidoPendiente.js'
+import { useSesion } from '../hooks/useSesion.jsx'
 import { useTituloPagina } from '../hooks/useTituloPagina.js'
 import { verificarDisponibilidad } from '../services/catalogoService.js'
 import { prepararVentana, whatsappDisponible } from '../services/whatsappService.js'
@@ -35,11 +36,21 @@ function Cargando() {
 function Formulario({ resumen, onBloqueado }) {
   const { datos, cambiar } = useDatosEntrega()
   const { marcarPendiente } = usePedidoPendiente()
+  const { comprobarSesion } = useSesion()
   const [errores, setErrores] = useState({})
   const [errorEnvio, setErrorEnvio] = useState(null)
   const [comprobando, setComprobando] = useState(false)
   const formulario = useRef(null)
   const idSinWhatsapp = useId()
+  // Si la pantalla se cierra durante la comprobación (por ejemplo, porque la sesión venció), el envío
+  // no continúa: nunca se abre WhatsApp desde una pantalla que el cliente ya no ve (FR-018, SC-007).
+  const montado = useRef(true)
+  useEffect(() => {
+    montado.current = true
+    return () => {
+      montado.current = false
+    }
+  }, [])
 
   const alCambiar = (campo, valor) => {
     cambiar(campo, valor)
@@ -62,10 +73,26 @@ function Formulario({ resumen, onBloqueado }) {
 
     const ventana = prepararVentana()
     setComprobando(true)
+
+    // Sesión vencida (Edge Cases, FR-018, SC-007): no se envía; la ruta protegida pide iniciar sesión
+    // otra vez y se conservan carrito y datos de entrega (FR-050). Sin conexión, MSJ-SIN-CONEXIÓN.
+    const vigencia = await comprobarSesion()
+    if (!vigencia.sesion) {
+      ventana.cancelar()
+      if (!montado.current) return
+      setComprobando(false)
+      if (vigencia.sinConexion) setErrorEnvio({ id: Date.now(), tipo: 'conexion' })
+      return
+    }
+
     const ids = resumen.lineas.map((linea) => linea.prendaId)
     let vigentes
     try {
       vigentes = await verificarDisponibilidad(ids)
+      if (!montado.current) {
+        ventana.cancelar()
+        return
+      }
     } catch {
       // Sin conexión o tiempo agotado: no se abre WhatsApp y todo se conserva (FR-057, FR-049).
       ventana.cancelar()

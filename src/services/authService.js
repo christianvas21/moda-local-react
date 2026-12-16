@@ -80,6 +80,22 @@ export async function crearCuenta(correo, contrasena) {
 }
 
 /**
+ * Comprueba que la sesión sigue vigente justo antes de enviar el pedido (FR-018, SC-007, Edge Cases
+ * "Sesión vencida"). Si el token venció, la librería intenta renovarlo; si el servicio ya no acepta
+ * la sesión, devuelve `sesion: null` y avisa a la tienda con SIGNED_OUT. `sinConexion` distingue un
+ * fallo de red, para no pedir iniciar sesión cuando solo falta conexión.
+ */
+export async function obtenerSesionVigente() {
+  try {
+    const { data, error } = await obtenerSupabase().auth.getSession()
+    if (error) return { sesion: null, sinConexion: esErrorDeRed(error) }
+    return { sesion: data?.session ?? null, sinConexion: false }
+  } catch (error) {
+    return { sesion: null, sinConexion: esErrorDeRed(error) }
+  }
+}
+
+/**
  * Cierra la sesión. Primero intenta revocarla en el servicio; si no hay conexión, la cierra al menos
  * en este dispositivo (con el alcance global, la librería la mantendría abierta sin conexión).
  */
