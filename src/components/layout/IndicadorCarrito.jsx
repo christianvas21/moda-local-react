@@ -22,7 +22,8 @@ export default function IndicadorCarrito() {
       to="/carrito"
       aria-label={etiqueta}
       className={({ isActive }) =>
-        'relative inline-flex size-tactil items-center justify-center rounded-control transition-colors hover:bg-borde/60 ' +
+        // shrink-0: con la sesión iniciada en 360 px no se encoge por debajo de 44 px (FR-043).
+        'relative inline-flex size-tactil shrink-0 items-center justify-center rounded-control transition-colors hover:bg-borde/60 ' +
         (isActive ? 'text-acento' : 'text-tinta')
       }
     >

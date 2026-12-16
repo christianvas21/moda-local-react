@@ -11,7 +11,8 @@ export default function DisenoPrincipal() {
     <div className="flex min-h-dvh flex-col">
       <a
         href="#contenido"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-20 focus:rounded-control focus:bg-superficie focus:px-4 focus:py-3 focus:shadow-tarjeta"
+        // Con el foco se ve como un botón de al menos 44 px de alto (FR-043).
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-20 focus:inline-flex focus:min-h-tactil focus:items-center focus:rounded-control focus:bg-superficie focus:px-4 focus:shadow-tarjeta"
       >
         Saltar al contenido
       </a>

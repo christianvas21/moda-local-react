@@ -189,3 +189,26 @@ Con y sin sesión se cumplen las 5 pruebas de contracts/base-de-datos.md §4 (SC
 - **SC-013**: las 10 tarjetas y el detalle muestran "Disponible" o "Agotado". Un cambio de
   disponibilidad se ve con solo recargar (V9).
 - Suites de regresión de las fases anteriores (catálogo, carrito y compra): sin fallas.
+
+### Fase 8 · T075: revisión de accesibilidad y diseño (2026-12-15)
+
+Recorrido automático en Edge, a 360 px y a 1280 px, sobre el build de producción y el catálogo
+real: 146 comprobaciones OK tras dos correcciones.
+
+- Pantallas revisadas: catálogo, catálogo sin resultados, detalle disponible (`CAM-002`) y agotado
+  (`CHA-001`), prenda inexistente, página no encontrada, carrito vacío y con prendas, iniciar sesión,
+  crear cuenta, finalizar compra (también con errores de validación) y el diálogo de consulta.
+- **Contraste (FR-043, Principio IX)**: todo el texto activo cumple AA; el mínimo medido es 6.8:1.
+  Los controles deshabilitados quedan fuera de la regla, como indica WCAG.
+- **Áreas táctiles (FR-043)**: todos los botones, enlaces y controles miden al menos 44 × 44 px. Se
+  corrigieron dos casos:
+  - El enlace del carrito se encogía a 43 px de ancho en 360 px con la sesión iniciada
+    (`IndicadorCarrito.jsx`, ahora no se encoge).
+  - "Saltar al contenido" medía 24 px de alto al recibir el foco (`DisenoPrincipal.jsx`, ahora
+    44 px).
+- **Foco visible y teclado (FR-044)**: cada elemento tabulable de cada pantalla muestra el foco. Solo
+  con teclado se llega a la tarjeta, se elige talla con las flechas, se agrega al carrito, se va al
+  carrito desde el encabezado y se abre finalizar compra. En el diálogo de consulta de `CHA-001`, el
+  foco entra al diálogo y, con Escape, vuelve al botón "Consultar por WhatsApp".
+- **Fotos (FR-044)**: todas las fotos visibles tienen como `alt` el nombre de la prenda.
+- **FR-037**: ninguna pantalla tiene desplazamiento horizontal.
