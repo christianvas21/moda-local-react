@@ -780,3 +780,9 @@ detalle técnico se documenta en el plan.
   reordenarlas y la etiqueta ya las distingue.
 - **CR-001 — Sin cantidades**: "Agotado" no depende de un número de unidades; lo decide el dueño al
   cambiar el estado de la prenda (R-003).
+- **Excepción — catálogo de la versión 1 pendiente (FR-045)**: la lista de productos y las fotos de
+  la versión 1 todavía no están disponibles (research.md D-18). Mientras tanto, la carga inicial usa
+  prendas provisionales, al menos dos por categoría y marcadas como tales en su descripción, que
+  bastan para probar los criterios de aceptación. FR-045 queda cumplido solo en parte: el reemplazo
+  por el catálogo real queda pendiente en la tarea T079 y debe conservar la columna de
+  disponibilidad de CR-001.
