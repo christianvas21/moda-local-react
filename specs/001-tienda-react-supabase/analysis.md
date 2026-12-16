@@ -2,7 +2,7 @@
 
 **Resumen:** no encontré ninguna violación crítica de la constitución, y todos los requisitos (FR) y criterios de éxito (SC) tienen al menos una tarea. Lo principal: la Fase 8 sigue pendiente (T075 a T080). Mientras no se haga, la funcionalidad no se puede cerrar, porque la constitución exige varias verificaciones antes del cierre.
 
-Este análisis es de solo lectura: no modifiqué ningún archivo. No existe `.specify/extensions.yml`, así que no había hooks que revisar.
+El análisis se hizo en modo de solo lectura: no modificó la spec, el plan ni las tareas. No existe `.specify/extensions.yml`, así que no había hooks que revisar.
 
 ## Hallazgos
 
@@ -69,4 +69,4 @@ No hay conflictos. Principio IV: RLS está activado en las 3 tablas, solo hay po
 - No hay problemas críticos. Para cerrar la funcionalidad hay que completar la Fase 8 con `/speckit-implement` (C1).
 - Antes de hacerlo conviene editar T078 en tasks.md para quitar lo que ya hizo T099 (D1 e I1).
 - Actualizar en plan.md la sección "Riesgos de CR-001" y el árbol de carpetas (I2, U1, I6), y decidir qué hacer con I3.
-- Según la constitución, este informe se registra con un commit `analyze: análisis de consistencia`; no lo hice porque el análisis es de solo lectura.
+- Según la constitución, este informe se registra con un commit propio del artefacto `analyze` (Principio VIII).
