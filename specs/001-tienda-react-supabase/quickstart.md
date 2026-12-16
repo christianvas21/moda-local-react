@@ -99,8 +99,11 @@ SC-009). Resultado esperado: todos los escenarios citados pasan tal como los des
    pública falla). Resultado: solo se leen prendas activas, las agotadas también se leen y toda
    escritura falla.
 2. En el panel, Database → Tables: las tres tablas muestran RLS activado.
-3. Buscar en el repositorio y en el historial que no exista la llave secreta:
-   `git log -p | grep -i "service_role\|sb_secret"` no devuelve resultados.
+3. Buscar en el repositorio y en todo el historial que no exista ningún valor con forma de llave
+   secreta (`sb_secret_…` o un JWT):
+   `git log -p --all | grep -E "sb_secret_[A-Za-z0-9_-]{8,}|eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}"`
+   no devuelve resultados. Buscar solo las palabras `service_role` o `sb_secret` no sirve: también
+   encuentra las advertencias de la propia documentación ("Nunca copiar la llave secreta…").
 
 ## 6. Publicar
 
@@ -230,3 +233,21 @@ real: 146 comprobaciones OK tras dos correcciones.
   traducidos (`authService.js`, `catalogoService.js`).
 - Pendiente del dueño, ya anotado en T098: la descripción de `ZAP-002` guardada en la base todavía
   dice "Agotada". Es un dato que se corrige en el panel; `seed.sql` ya tiene el texto nuevo.
+
+### Fase 8 · T078: seguridad, parte automática (2026-12-15)
+
+- **Pruebas de contrato (contracts/base-de-datos.md §4)**: no se repiten aquí. Las 5 pruebas se
+  ejecutaron con y sin sesión en T099 (15/15 en cada caso; ver "CR-001 · T099: seguridad").
+- **Llaves secretas (Principio IV)**: el historial completo (`git log -p --all`) no contiene ningún
+  valor con forma de llave secreta: ni `sb_secret_…` ni JWT. Las únicas líneas con las palabras
+  `service_role` o `sb_secret` son advertencias de la documentación y de `.env.example`, así que se
+  precisó el comando de §5 paso 3. `dist/` tampoco contiene llaves secretas.
+- **Configuración (Principio IV)**: `.env` está en `.gitignore` y nunca se versionó; solo se versiona
+  `.env.example`, sin valores reales. La llave de `.env` es la publicable (`sb_publishable_…`), apta
+  para el navegador.
+- **"Confirm email" desactivado (§2 paso 2, D-08)**: comprobado con la configuración pública de Auth
+  (`/auth/v1/settings`): `mailer_autoconfirm = true` y el alta está permitida.
+- Pendiente (manual, en el panel): RLS visible en las tres tablas (§5 paso 2), contraseña mínima de
+  8 caracteres (§2 paso 2) y límites de intentos activos (§2 paso 3). La llave pública no puede leer
+  estos ajustes, y probar la contraseña mínima creando una cuenta podría dejar una cuenta real en la
+  base.
