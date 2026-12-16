@@ -158,12 +158,20 @@ revierten, así que no se modificó ningún dato.
 5. `update prendas set disponible = false` sobre `CAM-001` falla con `42501`, y `CAM-001` sigue
    disponible. `CHA-001` se sigue leyendo con `disponible = false`.
 
-**Con sesión de cliente: pendiente**
+**Con sesión de cliente: 15/15 OK**
 
-La prueba con sesión requiere una cuenta de cliente que el dueño ya haya creado: no se crean cuentas
-desde las pruebas. Mientras tanto, la migración de CR-001 revoca la escritura a `authenticated` igual
-que a `anon`, y ninguna tabla tiene políticas de escritura (D-20). Para completarla se ejecuta el
-mismo script con `PRUEBA_CORREO` y `PRUEBA_CLAVE` de esa cuenta.
+El dueño creó una cuenta de cliente de prueba y ejecutó el mismo script en su terminal con
+`PRUEBA_CORREO` y `PRUEBA_CLAVE` de esa cuenta. Las credenciales no se guardan en el repositorio.
+
+1. `prendas` devuelve 10 filas, todas con `activa = true`.
+2. `CAM-003` (inactiva) devuelve `null`.
+3. `insert`, `update` y `delete` en `categorias`, `prendas` y `tallas_prenda` fallan con
+   `42501 permission denied`: son 9 intentos.
+4. Subir un PNG al bucket `prendas` falla con "new row violates row-level security policy".
+5. `update prendas set disponible = false` sobre `CAM-001` falla con `42501`, y `CAM-001` sigue
+   disponible. `CHA-001` se sigue leyendo con `disponible = false`.
+
+Con y sin sesión se cumplen las 5 pruebas de contracts/base-de-datos.md §4 (SC-011, Principio IV).
 
 ### CR-001 · T100: validación final (2026-12-15)
 
