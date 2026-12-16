@@ -3,11 +3,12 @@
 // igual que una inexistente (US1-9).
 import { estaAgotada } from '../utils/disponibilidad.js'
 import { aCentavos } from '../utils/formatoPrecio.js'
+import { MSJ_SIN_CONEXION } from '../utils/textosFijos.js'
 import { obtenerSupabase } from './supabaseCliente.js'
 
 const ERROR_CATALOGO = 'No pudimos cargar el catálogo. Revisa tu conexión e inténtalo de nuevo.'
 const ERROR_PRENDA = 'No pudimos cargar la prenda. Revisa tu conexión e inténtalo de nuevo.'
-const ERROR_VERIFICACION = 'No pudimos conectar. Revisa tu conexión e inténtalo de nuevo.' // MSJ-SIN-CONEXIÓN
+const ERROR_VERIFICACION = MSJ_SIN_CONEXION // texto fijo de la spec, sin copiarlo (Principio V)
 const TIEMPO_MAXIMO_VERIFICACION_MS = 8000 // contracts/base-de-datos.md §3 (CR-001)
 const FORMATO_CODIGO = /^[A-Z]{3}-[0-9]{3}$/ // data-model.md prendas.codigo
 

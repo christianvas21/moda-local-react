@@ -212,3 +212,21 @@ real: 146 comprobaciones OK tras dos correcciones.
   foco entra al diálogo y, con Escape, vuelve al botón "Consultar por WhatsApp".
 - **Fotos (FR-044)**: todas las fotos visibles tienen como `alt` el nombre de la prenda.
 - **FR-037**: ninguna pantalla tiene desplazamiento horizontal.
+
+### Fase 8 · T076: revisión de textos (2026-12-15)
+
+- **Textos fijos (Principio V)**: los 14 textos de la sección "Textos fijos" de la spec coinciden
+  carácter por carácter con sus constantes en `src/utils/textosFijos.js` (comparación automática).
+  Se corrigió una copia literal de MSJ-SIN-CONEXIÓN en `catalogoService.js`, que ahora usa la
+  constante compartida. Ningún otro archivo repite un texto fijo.
+- **Precios (FR-007, Principio V)**: ningún archivo de `src/` formatea precios fuera de
+  `formatearPrecio`, y todos los precios visibles siguen el formato `$1,250.00`.
+- **Español y sin términos técnicos (FR-036)**: se recogieron en Edge los 157 textos distintos que
+  ve o escucha el cliente: texto visible, `aria-label`, `title`, `placeholder`, `alt` y título de la
+  pestaña. Se revisaron todas las pantallas y estos estados: sin resultados, prenda agotada o
+  inexistente, diálogo de consulta, agregar sin talla, credenciales incorrectas, errores de
+  validación, sin conexión, finalizar compra con errores y cierre de sesión. Todos están en español,
+  ninguno contiene palabras en inglés ni técnicas, y los errores de los servicios se muestran
+  traducidos (`authService.js`, `catalogoService.js`).
+- Pendiente del dueño, ya anotado en T098: la descripción de `ZAP-002` guardada en la base todavía
+  dice "Agotada". Es un dato que se corrige en el panel; `seed.sql` ya tiene el texto nuevo.
